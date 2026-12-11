@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/src/providers/AuthProvider";
 import { AUTH_MESSAGES, ROUTES } from "@/src/constants";
-import { ApiError } from "@/src/configs";
+import { ApiError, toast } from "@/src/configs";
 import type { LoginFormData } from "@/src/validations/auth/login.schema";
 
 export function useLoginForm() {
@@ -20,10 +20,13 @@ export function useLoginForm() {
     setServerError(null);
     try {
       await login(data);
+      toast.success(AUTH_MESSAGES.LOGIN_SUCCESS);
       router.push(ROUTES.DASHBOARD);
       router.refresh();
     } catch (err) {
-      setServerError(err instanceof ApiError ? err.message : AUTH_MESSAGES.LOGIN_FAILED);
+      const message = err instanceof ApiError ? err.message : AUTH_MESSAGES.LOGIN_FAILED;
+      setServerError(message);
+      toast.error(message);
     }
   };
 

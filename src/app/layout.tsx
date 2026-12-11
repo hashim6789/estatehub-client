@@ -3,6 +3,7 @@ import Navbar from "@/src/components/layout/Navbar";
 import Footer from "@/src/components/layout/Footer";
 import { AuthProvider } from "@/src/providers/AuthProvider";
 import { APP_META } from "@/src/constants";
+import "sweetalert2/dist/sweetalert2.min.css";
 import "./globals.css";
 
 export const metadata: Metadata = {

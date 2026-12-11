@@ -12,7 +12,10 @@ export const AUTH_ENDPOINTS = {
 
 export const AUTH_MESSAGES = {
   LOGIN_FAILED: "Login failed. Please try again.",
+  LOGIN_SUCCESS: "Welcome back!",
   REGISTER_FAILED: "Registration failed. Please try again.",
+  REGISTER_SUCCESS: "Account created successfully. Please log in.",
+  LOGOUT_SUCCESS: "You have been logged out.",
 } as const;
 
 export const LOGIN_FIELD: FieldDef<LoginFormData>[] = [

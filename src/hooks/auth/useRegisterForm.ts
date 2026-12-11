@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/src/providers/AuthProvider";
 import { AUTH_MESSAGES, ROUTES } from "@/src/constants";
-import { ApiError } from "@/src/configs";
+import { ApiError, toast } from "@/src/configs";
 import type { RegisterFormData } from "@/src/validations/auth/register.schema";
 
 export function useRegisterForm() {
@@ -20,9 +20,12 @@ export function useRegisterForm() {
     setServerError(null);
     try {
       await registerUser(data);
+      toast.success(AUTH_MESSAGES.REGISTER_SUCCESS);
       router.push(ROUTES.LOGIN);
     } catch (err) {
-      setServerError(err instanceof ApiError ? err.message : AUTH_MESSAGES.REGISTER_FAILED);
+      const message = err instanceof ApiError ? err.message : AUTH_MESSAGES.REGISTER_FAILED;
+      setServerError(message);
+      toast.error(message);
     }
   };
 

@@ -5,7 +5,8 @@ import { Home, Menu } from "lucide-react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/src/providers/AuthProvider";
-import { APP_BRAND, AUTH_UI, ROUTES, SHARED_UI } from "@/src/constants";
+import { APP_BRAND, AUTH_MESSAGES, AUTH_UI, ROUTES, SHARED_UI } from "@/src/constants";
+import { toast } from "@/src/configs";
 
 export default function Navbar() {
   const router = useRouter();
@@ -14,6 +15,7 @@ export default function Navbar() {
 
   const handleLogout = async () => {
     await logout();
+    toast.success(AUTH_MESSAGES.LOGOUT_SUCCESS);
     setOpen(false);
     router.push(ROUTES.HOME);
     router.refresh();

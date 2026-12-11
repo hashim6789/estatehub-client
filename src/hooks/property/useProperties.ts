@@ -6,7 +6,7 @@ import { useAuth } from "@/src/providers/AuthProvider";
 import { createProperty, deleteProperty, getProperty, listMyProperties, updateProperty } from "@/src/services/property.service";
 import type { Property, PropertyImage } from "@/src/types/property.type";
 import type { PropertyFormData } from "@/src/validations/property/property.schema";
-import { ApiError } from "@/src/configs";
+import { ApiError, toast } from "@/src/configs";
 import { propertyDefaultValues, PROPERTY_MESSAGES, ROUTES } from "@/src/constants";
 
 export function useProperties(mode: "list" | "create" | "edit") {
@@ -72,12 +72,23 @@ export function useProperties(mode: "list" | "create" | "edit") {
   }, [user, mode, id]);
 
   const onDelete = async (propertyId: string) => {
-    if (!confirm(PROPERTY_MESSAGES.DELETE_CONFIRM)) return;
+    const confirmed = await toast.confirm({
+      title: PROPERTY_MESSAGES.DELETE_CONFIRM,
+      text: PROPERTY_MESSAGES.DELETE_CONFIRM_TEXT,
+      confirmButtonText: PROPERTY_MESSAGES.DELETE_CONFIRM_BUTTON,
+      cancelButtonText: PROPERTY_MESSAGES.CANCEL_BUTTON,
+      danger: true,
+    });
+    if (!confirmed) return;
+
     try {
       await deleteProperty(propertyId);
       setItems((prev) => prev.filter((p) => p.id !== propertyId));
+      toast.success(PROPERTY_MESSAGES.DELETE_SUCCESS);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : PROPERTY_MESSAGES.DELETE_FAILED);
+      const message = err instanceof ApiError ? err.message : PROPERTY_MESSAGES.DELETE_FAILED;
+      setError(message);
+      toast.error(message);
     }
   };
 
@@ -85,6 +96,7 @@ export function useProperties(mode: "list" | "create" | "edit") {
     setServerError(null);
     try {
       await createProperty(data);
+      toast.success(PROPERTY_MESSAGES.CREATE_SUCCESS);
       router.push(ROUTES.DASHBOARD_PROPERTIES);
       router.refresh();
     } catch (err) {
@@ -96,6 +108,7 @@ export function useProperties(mode: "list" | "create" | "edit") {
     setServerError(null);
     try {
       await updateProperty(id, data, removeImageIds);
+      toast.success(PROPERTY_MESSAGES.UPDATE_SUCCESS);
       router.push(ROUTES.DASHBOARD_PROPERTIES);
       router.refresh();
     } catch (err) {

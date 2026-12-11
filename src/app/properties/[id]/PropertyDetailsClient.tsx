@@ -6,6 +6,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { getProperty } from "@/src/services/property.service";
 import type { Property } from "@/src/types/property.type";
 import { PROPERTY_UI, PROPERTY_IMAGE_FALLBACK, ROUTES, SHARED_UI, propertyEditRoute } from "@/src/constants";
+import { toast } from "@/src/configs";
 
 export default function PropertyDetailsClient({ id }: { id: string }) {
   const [property, setProperty] = useState<Property | null>(null);
@@ -92,7 +93,7 @@ export default function PropertyDetailsClient({ id }: { id: string }) {
             {submitted ? (
               <p className="rounded-lg bg-green-50 p-4 text-green-700">{PROPERTY_UI.INQUIRY_SUCCESS}</p>
             ) : (
-              <form onSubmit={(e) => { e.preventDefault(); setSubmitted(true); }} className="space-y-4">
+              <form onSubmit={(e) => { e.preventDefault(); setSubmitted(true); toast.success(PROPERTY_UI.INQUIRY_SUCCESS); }} className="space-y-4">
                 <input required name="name" placeholder={PROPERTY_UI.YOUR_NAME} className="w-full rounded-lg border border-gray-300 bg-white p-3 text-gray-900 placeholder:text-gray-400 outline-none" />
                 <input required type="email" name="email" placeholder={PROPERTY_UI.YOUR_EMAIL} className="w-full rounded-lg border border-gray-300 bg-white p-3 text-gray-900 placeholder:text-gray-400 outline-none" />
                 <textarea required name="message" rows={4} placeholder={PROPERTY_UI.INQUIRY_PLACEHOLDER} className="w-full rounded-lg border border-gray-300 bg-white p-3 text-gray-900 placeholder:text-gray-400 outline-none" />

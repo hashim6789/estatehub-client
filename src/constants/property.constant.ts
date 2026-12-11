@@ -122,9 +122,15 @@ export const PROPERTY_UI = {
 export const PROPERTY_MESSAGES = {
   LOAD_FAILED: "Failed to load properties",
   CREATE_FAILED: "Failed to create property",
+  CREATE_SUCCESS: "Property created successfully.",
   UPDATE_FAILED: "Failed to update property",
+  UPDATE_SUCCESS: "Property updated successfully.",
   DELETE_FAILED: "Failed to delete property",
+  DELETE_SUCCESS: "Property deleted successfully.",
   DELETE_CONFIRM: "Delete this property?",
+  DELETE_CONFIRM_TEXT: "This action cannot be undone.",
+  DELETE_CONFIRM_BUTTON: "Delete",
+  CANCEL_BUTTON: "Cancel",
   LOAD_ONE_FAILED: "Failed to load property",
   NOT_FOUND: "Property not found",
 } as const;
