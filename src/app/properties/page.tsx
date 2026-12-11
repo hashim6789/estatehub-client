@@ -1,86 +1,11 @@
 ﻿"use client";
 
-import { Suspense, use, useMemo, useState } from "react";
+import { Suspense } from "react";
 import Link from "next/link";
 import PropertyCard from "@/src/components/properties/PropertyCard";
 import { ErrorState, Loader, Pagination } from "@/src/components/ui";
-import { usePaginatedList } from "@/src/hooks/usePaginatedList";
-import { useAuth } from "@/src/providers/AuthProvider";
-import type { Property, PropertyListParams, PropertySort, PropertyType } from "@/src/types/property.type";
-import { listProperties } from "@/src/services/property.service";
-import {
-  PROPERTY_QUERY_KEYS,
-  PROPERTY_UI,
-  PROPERTY_MESSAGES,
-  ROUTES,
-  propertyTypeOptions,
-} from "@/src/constants";
-
-const ITEMS_PER_PAGE = 6;
-
-type PropertyFilters = {
-  location: string;
-  minPrice: string;
-  maxPrice: string;
-  type: string;
-  bedrooms: string;
-  sort: PropertySort;
-};
-
-type PropertySearchParams = Record<string, string | string[] | undefined>;
-
-const emptyFilters: PropertyFilters = {
-  location: "",
-  minPrice: "",
-  maxPrice: "",
-  type: "",
-  bedrooms: "",
-  sort: "newest",
-};
-
-const firstValue = (value: string | string[] | undefined) =>
-  Array.isArray(value) ? value[0] : value;
-
-const isPropertyType = (value: string | undefined): value is PropertyType =>
-  propertyTypeOptions.some((option) => option.value === value);
-
-const isPropertySort = (value: string | undefined): value is PropertySort =>
-  value === "low-to-high" || value === "high-to-low";
-
-const filtersFromSearchParams = (params: PropertySearchParams): PropertyFilters => {
-  const rawType =
-    firstValue(params[PROPERTY_QUERY_KEYS.PROPERTY_TYPE]) ??
-    firstValue(params[PROPERTY_QUERY_KEYS.TYPE]);
-  const rawSort = firstValue(params[PROPERTY_QUERY_KEYS.SORT]);
-
-  return {
-    location:
-      firstValue(params[PROPERTY_QUERY_KEYS.LOCATION]) ??
-      firstValue(params[PROPERTY_QUERY_KEYS.CITY]) ??
-      "",
-    minPrice: firstValue(params[PROPERTY_QUERY_KEYS.MIN_PRICE]) ?? "",
-    maxPrice: firstValue(params[PROPERTY_QUERY_KEYS.MAX_PRICE]) ?? "",
-    type: isPropertyType(rawType) ? rawType : "",
-    bedrooms: firstValue(params[PROPERTY_QUERY_KEYS.BEDROOMS]) ?? "",
-    sort: isPropertySort(rawSort) ? rawSort : "newest",
-  };
-};
-
-function PropertiesPageContent({
-  searchParams,
-}: {
-  searchParams: Promise<PropertySearchParams>;
-}) {
-  const params = use(searchParams);
-  const initialFilters = filtersFromSearchParams(params);
-
-  return (
-    <PropertiesContent
-      key={JSON.stringify(initialFilters)}
-      initialFilters={initialFilters}
-    />
-  );
-}
+import { usePropertyList, type PropertySearchParams } from "@/src/hooks/property/usePropertyList";
+import { PROPERTY_UI, ROUTES, propertyTypeOptions } from "@/src/constants";
 
 export default function PropertiesPage({
   searchParams,
@@ -95,51 +20,27 @@ export default function PropertiesPage({
         </main>
       }
     >
-      <PropertiesPageContent searchParams={searchParams} />
+      <PropertiesContent searchParams={searchParams} />
     </Suspense>
   );
 }
 
-function PropertiesContent({ initialFilters }: { initialFilters: PropertyFilters }) {
-  const { user, isLoading } = useAuth();
-  const [draft, setDraft] = useState<PropertyFilters>(initialFilters);
-  const [applied, setApplied] = useState<PropertyFilters>(initialFilters);
-
-  const query = useMemo<PropertyListParams>(
-    () => ({
-      location: applied.location.trim() || undefined,
-      minPrice: applied.minPrice === "" ? undefined : Number(applied.minPrice),
-      maxPrice: applied.maxPrice === "" ? undefined : Number(applied.maxPrice),
-      propertyType: applied.type === "" ? undefined : (applied.type as PropertyType),
-      bedrooms: applied.bedrooms === "" ? undefined : Number(applied.bedrooms),
-      sort: applied.sort,
-    }),
-    [applied]
-  );
-
-  const { items, pagination, page, loading, error, reload, goToPage } = usePaginatedList<
-    Property,
-    PropertyListParams
-  >({
-    query,
-    load: listProperties,
-    limit: ITEMS_PER_PAGE,
-    errorMessage: PROPERTY_MESSAGES.LOAD_FAILED,
-  });
-
-  const applyFilters = () => {
-    setApplied({ ...draft });
-    goToPage(1);
-  };
-
-  const resetFilters = () => {
-    setDraft(emptyFilters);
-    setApplied(emptyFilters);
-    goToPage(1);
-  };
-
-  const updateDraft = (key: keyof PropertyFilters, value: string) =>
-    setDraft((prev) => ({ ...prev, [key]: value } as PropertyFilters));
+function PropertiesContent({ searchParams }: { searchParams: Promise<PropertySearchParams> }) {
+  const {
+    user,
+    isLoading,
+    draft,
+    items,
+    pagination,
+    page,
+    loading,
+    error,
+    reload,
+    goToPage,
+    applyFilters,
+    resetFilters,
+    updateDraft,
+  } = usePropertyList(searchParams);
 
   return (
     <main className="min-h-screen bg-gray-50 px-4 py-10">

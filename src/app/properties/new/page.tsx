@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { FormBuilder } from "@/src/components/form";
 import { Loader } from "@/src/components/ui";
-import { propertySchema, type PropertyFormData } from "@/src/validations/property/property.schema";
+import { createPropertySchema, type PropertyFormData } from "@/src/validations/property/property.schema";
 import { propertyFormFields, propertyDefaultValues, PROPERTY_UI, ROUTES, SHARED_UI } from "@/src/constants";
 import { useProperties } from "@/src/hooks/property/useProperties";
 
@@ -30,7 +30,7 @@ export default function NewPropertyPage() {
         </div>
 
         <FormBuilder<PropertyFormData>
-          schema={propertySchema}
+          schema={createPropertySchema}
           defaultValues={propertyDefaultValues}
           fields={propertyFormFields}
           submitLabel={PROPERTY_UI.CREATE_SUBMIT}

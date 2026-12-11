@@ -1,40 +1,27 @@
 ﻿"use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { getProperty, getSimilarProperties } from "@/src/services/property.service";
 import PropertyInquiryForm from "@/src/components/properties/PropertyInquiryForm";
 import SimilarProperties from "@/src/components/properties/SimilarProperties";
 import { ErrorState, Loader } from "@/src/components/ui";
-import { useAuth } from "@/src/providers/AuthProvider";
-import type { Property } from "@/src/types/property.type";
-import { PROPERTY_UI, PROPERTY_IMAGE_FALLBACK, ROUTES, SHARED_UI, propertyEditRoute } from "@/src/constants";
-import { ApiError } from "@/src/configs";
+import { usePropertyDetails } from "@/src/hooks/property/usePropertyDetails";
+import { PROPERTY_UI, ROUTES, SHARED_UI, propertyEditRoute } from "@/src/constants";
 
 export default function PropertyDetailsClient({ id }: { id: string }) {
-  const { user, isLoading } = useAuth();
-  const [property, setProperty] = useState<Property | null>(null);
-  const [similarProperties, setSimilarProperties] = useState<Property[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [imageIndex, setImageIndex] = useState(0);
-
-  useEffect(() => {
-    (async () => {
-      // Similar properties only need the id, so fetch them in parallel with
-      // the detail; a failure there must never break the detail page.
-      const similarPromise = getSimilarProperties(id).catch(() => []);
-      try {
-        setProperty(await getProperty(id));
-      } catch (err: unknown) {
-        setError(err instanceof ApiError ? err.message : PROPERTY_UI.NOT_FOUND);
-      } finally {
-        setSimilarProperties(await similarPromise);
-        setLoading(false);
-      }
-    })();
-  }, [id]);
+  const {
+    property,
+    similarProperties,
+    loading,
+    error,
+    canEdit,
+    location,
+    images,
+    imageIndex,
+    type,
+    prev,
+    next,
+  } = usePropertyDetails(id);
 
   if (loading) {
     return (
@@ -52,13 +39,6 @@ export default function PropertyDetailsClient({ id }: { id: string }) {
       </main>
     );
   }
-
-  const canEdit = !isLoading && user?.id === property.ownerId;
-  const location = property.location || [property.city, property.address].filter(Boolean).join(", ");
-  const images = property.images?.length ? property.images.map((i) => i.url) : [property.image || PROPERTY_IMAGE_FALLBACK];
-  const type = property.type || property.propertyType;
-  const prev = () => setImageIndex((i) => (i - 1 + images.length) % images.length);
-  const next = () => setImageIndex((i) => (i + 1) % images.length);
 
   return (
     <main className="min-h-screen bg-gray-50 px-4 py-10">
@@ -116,4 +96,3 @@ export default function PropertyDetailsClient({ id }: { id: string }) {
     </main>
   );
 }
-

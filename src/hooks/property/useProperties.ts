@@ -7,7 +7,10 @@ import { createProperty, deleteProperty, getProperty, listMyProperties, updatePr
 import type { Property, PropertyImage } from "@/src/types/property.type";
 import type { PropertyFormData } from "@/src/validations/property/property.schema";
 import { ApiError, toast } from "@/src/configs";
-import { propertyDefaultValues, PROPERTY_MESSAGES, ROUTES } from "@/src/constants";
+import { propertyDefaultValues, PROPERTY_MESSAGES, PROPERTY_VALIDATION, ROUTES } from "@/src/constants";
+
+const fileCount = (images: PropertyFormData["images"]): number =>
+  Array.isArray(images) ? images.filter((f) => f instanceof File).length : images instanceof File ? 1 : 0;
 
 export function useProperties(mode: "list" | "create" | "edit") {
   const router = useRouter();
@@ -95,6 +98,10 @@ export function useProperties(mode: "list" | "create" | "edit") {
 
   const onCreate = async (data: PropertyFormData) => {
     setServerError(null);
+    if (fileCount(data.images) < 1) {
+      setServerError(PROPERTY_VALIDATION.IMAGE_REQUIRED);
+      return;
+    }
     try {
       await createProperty(data);
       toast.success(PROPERTY_MESSAGES.CREATE_SUCCESS);
@@ -107,6 +114,11 @@ export function useProperties(mode: "list" | "create" | "edit") {
 
   const onUpdate = async (data: PropertyFormData) => {
     setServerError(null);
+    // Existing images kept after removals + newly picked files must leave >= 1 image.
+    if (visibleImages.length + fileCount(data.images) < 1) {
+      setServerError(PROPERTY_VALIDATION.IMAGE_REQUIRED);
+      return;
+    }
     try {
       await updateProperty(id, data, removeImageIds);
       toast.success(PROPERTY_MESSAGES.UPDATE_SUCCESS);

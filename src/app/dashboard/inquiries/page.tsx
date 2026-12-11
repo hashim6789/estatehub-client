@@ -1,17 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/src/providers/AuthProvider";
-import { usePaginatedList } from "@/src/hooks/usePaginatedList";
-import { listMyInquiries, updateInquiryStatus } from "@/src/services/inquiry.service";
-import { ApiError, toast } from "@/src/configs";
+import { useMyInquiries } from "@/src/hooks/inquiry/useMyInquiries";
 import { ErrorState, Loader, Pagination } from "@/src/components/ui";
 import InquiryCard from "@/src/components/inquiries/InquiryCard";
-import { INQUIRY_MESSAGES, INQUIRY_UI, inquiryStatusOptions, ROUTES, SHARED_UI } from "@/src/constants";
-import type { InquiryListParams, InquiryStatus, OwnerInquiry } from "@/src/types/inquiry.type";
-
-const ITEMS_PER_PAGE = 6;
+import { INQUIRY_UI, inquiryStatusOptions, ROUTES, SHARED_UI } from "@/src/constants";
+import type { InquiryStatus } from "@/src/types/inquiry.type";
 
 export default function DashboardInquiriesPage() {
   const router = useRouter();
@@ -33,32 +29,8 @@ export default function DashboardInquiriesPage() {
 }
 
 function InquiriesContent() {
-  const [status, setStatus] = useState<"" | InquiryStatus>("");
-
-  const query = useMemo<InquiryListParams>(
-    () => ({ status: status === "" ? undefined : status }),
-    [status]
-  );
-
-  const { items, pagination, page, loading, error, reload, goToPage } = usePaginatedList<
-    OwnerInquiry,
-    InquiryListParams
-  >({
-    query,
-    load: listMyInquiries,
-    limit: ITEMS_PER_PAGE,
-    errorMessage: INQUIRY_MESSAGES.LOAD_FAILED,
-  });
-
-  const handleStatusChange = async (inquiry: OwnerInquiry, status: InquiryStatus) => {
-    try {
-      await updateInquiryStatus(inquiry.id, status);
-      toast.success(INQUIRY_MESSAGES.STATUS_UPDATE_SUCCESS);
-      reload();
-    } catch (err) {
-      toast.error(err instanceof ApiError ? err.message : INQUIRY_MESSAGES.STATUS_UPDATE_FAILED);
-    }
-  };
+  const { status, setStatusFilter, items, pagination, page, loading, error, goToPage, handleStatusChange } =
+    useMyInquiries();
 
   return (
     <main className="mx-auto max-w-7xl px-6 py-10">
@@ -74,10 +46,7 @@ function InquiriesContent() {
         <select
           id="inquiry-status"
           value={status}
-          onChange={(e) => {
-            setStatus(e.target.value as "" | InquiryStatus);
-            goToPage(1);
-          }}
+          onChange={(e) => setStatusFilter(e.target.value as "" | InquiryStatus)}
           className="rounded-lg border border-gray-300 px-3 py-2 text-sm"
         >
           {inquiryStatusOptions.map((option) => (

@@ -163,6 +163,9 @@ export const PROPERTY_VALIDATION = {
   BATHROOMS_MIN: "Bathrooms cannot be negative",
   AREA_POSITIVE: "Area must be greater than 0",
   INVALID_FILE: "Invalid file",
+  IMAGE_REQUIRED: "At least one image is required",
+  IMAGE_ONLY: "Only image files are allowed",
+  IMAGE_TOO_LARGE: "Image must be 5MB or smaller",
 } as const;
 
 export const INQUIRY_VALIDATION = {
