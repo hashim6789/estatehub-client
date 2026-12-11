@@ -1,7 +1,7 @@
 import { apiClient } from "@/src/configs";
 import { INQUIRY_ENDPOINTS } from "@/src/constants";
 import type { PaginatedResponse, PaginationMeta } from "@/src/types/pagination.type";
-import type { InquiryListParams, OwnerInquiry } from "@/src/types/inquiry.type";
+import type { InquiryListParams, InquiryStatus, OwnerInquiry } from "@/src/types/inquiry.type";
 import type { InquiryFormData } from "@/src/validations/inquiry/inquiry.schema";
 import { buildQueryString } from "@/src/utils/query.util";
 
@@ -10,6 +10,11 @@ export async function createInquiry(propertyId: string, payload: InquiryFormData
     propertyId,
     ...payload,
   });
+}
+
+export async function updateInquiryStatus(id: string, status: InquiryStatus): Promise<OwnerInquiry> {
+  const data = await apiClient<{ inquiry: OwnerInquiry }>(INQUIRY_ENDPOINTS.STATUS(id), "PATCH", { status });
+  return data.inquiry;
 }
 
 export async function listMyInquiries(

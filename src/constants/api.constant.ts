@@ -11,4 +11,5 @@ export const PROPERTY_ENDPOINTS = {
 export const INQUIRY_ENDPOINTS = {
   CREATE: "/inquiries",
   MINE: "/inquiries/mine",
+  STATUS: (id: string) => `/inquiries/${id}/status`,
 } as const;

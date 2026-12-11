@@ -20,8 +20,11 @@ export const INQUIRY_UI = {
   TABLE_STATUS: "Status",
   TABLE_DATE: "Date",
   FILTER_STATUS: "Status",
+  UPDATE_STATUS: "Update status",
 } as const;
 
 export const INQUIRY_MESSAGES = {
   LOAD_FAILED: "Failed to load inquiries",
+  STATUS_UPDATE_SUCCESS: "Inquiry status updated successfully.",
+  STATUS_UPDATE_FAILED: "Failed to update inquiry status",
 } as const;

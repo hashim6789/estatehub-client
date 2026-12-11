@@ -16,7 +16,7 @@ import {
   propertyTypeOptions,
 } from "@/src/constants";
 
-const ITEMS_PER_PAGE = 2;
+const ITEMS_PER_PAGE = 6;
 
 type PropertyFilters = {
   location: string;
