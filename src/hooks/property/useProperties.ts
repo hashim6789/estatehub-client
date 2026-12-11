@@ -7,7 +7,7 @@ import { createProperty, deleteProperty, getProperty, listMyProperties, updatePr
 import type { Property, PropertyImage } from "@/src/types/property.type";
 import type { PropertyFormData } from "@/src/validations/property/property.schema";
 import { ApiError } from "@/src/configs";
-import { propertyDefaultValues } from "@/src/constants";
+import { propertyDefaultValues, PROPERTY_MESSAGES, ROUTES } from "@/src/constants";
 
 export function useProperties(mode: "list" | "create" | "edit") {
   const router = useRouter();
@@ -24,7 +24,7 @@ export function useProperties(mode: "list" | "create" | "edit") {
   const [removeImageIds, setRemoveImageIds] = useState<string[]>([]);
 
   useEffect(() => {
-    if (!isLoading && !user) router.replace("/login");
+    if (!isLoading && !user) router.replace(ROUTES.LOGIN);
   }, [isLoading, user, router]);
 
   useEffect(() => {
@@ -36,7 +36,7 @@ export function useProperties(mode: "list" | "create" | "edit") {
         try {
           setItems(await listMyProperties());
         } catch (err) {
-          setError(err instanceof ApiError ? err.message : "Failed to load properties");
+          setError(err instanceof ApiError ? err.message : PROPERTY_MESSAGES.LOAD_FAILED);
         } finally {
           setLoading(false);
         }
@@ -63,7 +63,7 @@ export function useProperties(mode: "list" | "create" | "edit") {
             isPublished: p.isPublished ?? true,
           });
         } catch (err) {
-          setServerError(err instanceof ApiError ? err.message : "Failed to load property");
+          setServerError(err instanceof ApiError ? err.message : PROPERTY_MESSAGES.LOAD_ONE_FAILED);
         } finally {
           setLoading(false);
         }
@@ -72,12 +72,12 @@ export function useProperties(mode: "list" | "create" | "edit") {
   }, [user, mode, id]);
 
   const onDelete = async (propertyId: string) => {
-    if (!confirm("Delete this property?")) return;
+    if (!confirm(PROPERTY_MESSAGES.DELETE_CONFIRM)) return;
     try {
       await deleteProperty(propertyId);
       setItems((prev) => prev.filter((p) => p.id !== propertyId));
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Failed to delete property");
+      setError(err instanceof ApiError ? err.message : PROPERTY_MESSAGES.DELETE_FAILED);
     }
   };
 
@@ -85,10 +85,10 @@ export function useProperties(mode: "list" | "create" | "edit") {
     setServerError(null);
     try {
       await createProperty(data);
-      router.push("/dashboard/properties");
+      router.push(ROUTES.DASHBOARD_PROPERTIES);
       router.refresh();
     } catch (err) {
-      setServerError(err instanceof ApiError ? err.message : "Failed to create property");
+      setServerError(err instanceof ApiError ? err.message : PROPERTY_MESSAGES.CREATE_FAILED);
     }
   };
 
@@ -96,10 +96,10 @@ export function useProperties(mode: "list" | "create" | "edit") {
     setServerError(null);
     try {
       await updateProperty(id, data, removeImageIds);
-      router.push("/dashboard/properties");
+      router.push(ROUTES.DASHBOARD_PROPERTIES);
       router.refresh();
     } catch (err) {
-      setServerError(err instanceof ApiError ? err.message : "Failed to update property");
+      setServerError(err instanceof ApiError ? err.message : PROPERTY_MESSAGES.UPDATE_FAILED);
     }
   };
 

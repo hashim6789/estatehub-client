@@ -5,7 +5,7 @@ export type FieldDef<T extends Record<string, unknown>> = {
   label: string;
   type: "text" | "email" | "password" | "number" | "textarea" | "select" | "checkbox" | "file";
   placeholder?: string;
-  options?: FieldOption[];
+  options?: readonly FieldOption[];
   rows?: number;
   min?: number;
   max?: number;

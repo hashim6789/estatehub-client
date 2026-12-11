@@ -1,30 +1,7 @@
+﻿import { ShieldCheck, Search, MessageCircle } from "lucide-react";
+import { HOME_UI, HOME_FEATURES } from "@/src/constants";
 
-import {
-  ShieldCheck,
-  Search,
-  MessageCircle,
-} from "lucide-react";
-
-const features = [
-  {
-    icon: ShieldCheck,
-    title: "Trusted Listings",
-    description:
-      "Explore property listings with clear information and details.",
-  },
-  {
-    icon: Search,
-    title: "Easy Property Search",
-    description:
-      "Find properties based on location, price and property type.",
-  },
-  {
-    icon: MessageCircle,
-    title: "Direct Inquiries",
-    description:
-      "Contact property owners directly through our inquiry system.",
-  },
-];
+const icons = { trusted: ShieldCheck, search: Search, inquiry: MessageCircle } as const;
 
 export default function WhyChooseUs() {
   return (
@@ -32,16 +9,16 @@ export default function WhyChooseUs() {
       <div className="mx-auto max-w-7xl">
         <div className="text-center">
           <h2 className="text-3xl font-bold text-gray-900">
-            Why Choose EstateHub?
+            {HOME_UI.WHY_TITLE}
           </h2>
           <p className="mt-3 text-gray-500">
-            Everything you need to find your next property.
+            {HOME_UI.WHY_SUBTITLE}
           </p>
         </div>
 
         <div className="mt-12 grid gap-8 md:grid-cols-3">
-          {features.map((feature) => {
-            const Icon = feature.icon;
+          {HOME_FEATURES.map((feature) => {
+            const Icon = icons[feature.key as keyof typeof icons];
 
             return (
               <div

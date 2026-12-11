@@ -6,6 +6,7 @@ import { useForm, type DefaultValues, type FieldValues, type Path, type Resolver
 import { FileImage, X } from "lucide-react";
 import type { ZodType } from "zod";
 import type { FieldDef } from "./types";
+import { SHARED_UI } from "@/src/constants";
 
 type Props<T extends FieldValues> = {
   schema: ZodType<T>;
@@ -85,7 +86,7 @@ export function FormBuilder<T extends FieldValues>({
             />
           ) : f.type === "select" ? (
             <select {...form.register(f.name as Path<T>)} disabled={f.disabled || loading} className={inputCls}>
-              <option value="">{f.placeholder ?? "Select"}</option>
+              <option value="">{f.placeholder ?? SHARED_UI.SELECT}</option>
               {(f.options ?? []).map((o) => (
                 <option key={String(o.value)} value={String(o.value)}>
                   {o.label}
@@ -130,13 +131,13 @@ export function FormBuilder<T extends FieldValues>({
                       <div className="flex min-w-0 items-center gap-2 text-sm text-gray-700">
                         <FileImage size={18} className="shrink-0 text-blue-600" />
                         <span className="truncate">{file.name}</span>
-                        <span className="shrink-0 text-xs text-gray-400">{(file.size / 1024).toFixed(0)} KB</span>
+                        <span className="shrink-0 text-xs text-gray-400">{(file.size / 1024).toFixed(0)} {SHARED_UI.FILE_SIZE_UNIT}</span>
                       </div>
                       <button
                         type="button"
                         onClick={() => setFiles(f.name, getFiles(f.name).filter((x) => fileKey(x) !== fileKey(file)), f.multiple)}
                         className="ml-3 rounded p-1 text-gray-500 hover:bg-gray-200 hover:text-red-600"
-                        aria-label={`Remove ${file.name}`}
+                        aria-label={`${SHARED_UI.REMOVE} ${file.name}`}
                       >
                         <X size={16} />
                       </button>
@@ -167,7 +168,7 @@ export function FormBuilder<T extends FieldValues>({
         disabled={form.formState.isSubmitting || loading}
         className="w-full rounded-lg bg-blue-600 px-4 py-3 font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50"
       >
-        {form.formState.isSubmitting || loading ? "Please wait..." : submitLabel}
+        {form.formState.isSubmitting || loading ? SHARED_UI.PLEASE_WAIT : submitLabel}
       </button>
     </form>
   );

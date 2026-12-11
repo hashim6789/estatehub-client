@@ -1,12 +1,13 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import Navbar from "@/src/components/layout/Navbar";
 import Footer from "@/src/components/layout/Footer";
 import { AuthProvider } from "@/src/providers/AuthProvider";
+import { APP_META } from "@/src/constants";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "EstateHub | Find Your Perfect Property",
-  description: "Discover properties and find your dream home.",
+  title: APP_META.TITLE,
+  description: APP_META.DESCRIPTION,
 };
 
 export default function RootLayout({

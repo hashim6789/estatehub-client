@@ -26,3 +26,31 @@ export const REGISTER_FIELD: FieldDef<RegisterFormData>[] = [
   { name: "password", label: "Password", type: "password", placeholder: "Enter your password" },
   { name: "confirmPassword", label: "Confirm Password", type: "password", placeholder: "Confirm your password" },
 ];
+
+export const AUTH_UI = {
+  LOGIN_TITLE: "Welcome Back",
+  LOGIN_SUBTITLE: "Login to access your account.",
+  LOGIN_SUBMIT: "Login",
+  LOGIN_FOOTER: "Don't have an account?",
+  LOGIN_FOOTER_LINK: "Register",
+  REGISTER_TITLE: "Create Account",
+  REGISTER_SUBTITLE: "Register to get started.",
+  REGISTER_SUBMIT: "Create Account",
+  REGISTER_FOOTER: "Already have an account?",
+  REGISTER_FOOTER_LINK: "Login",
+  DASHBOARD_TITLE: "Dashboard",
+  DASHBOARD_WELCOME_PREFIX: "Welcome,",
+  DASHBOARD_WELCOME_MIDDLE: "You are logged in as",
+  DASHBOARD_EMAIL: "Email",
+  DASHBOARD_PROPERTIES: "Properties",
+  DASHBOARD_MANAGE_LISTINGS: "Manage your listings →",
+  NAV_GREETING: "Hi",
+} as const;
+export const AUTH_VALIDATION = {
+  EMAIL_INVALID: "Please enter a valid email address",
+  PASSWORD_REQUIRED: "Password is required",
+  NAME_MIN: "Name must contain at least 2 characters",
+  PASSWORD_MIN: "Password must contain at least 8 characters",
+  CONFIRM_PASSWORD_REQUIRED: "Please confirm your password",
+  PASSWORDS_MISMATCH: "Passwords do not match",
+} as const;
