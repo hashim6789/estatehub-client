@@ -49,7 +49,7 @@ export function FormBuilder<T extends FieldValues>({
   });
 
   const inputCls =
-    "w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-gray-100";
+    "w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-gray-900 placeholder:text-gray-400 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-gray-100";
   const err = (name: string) =>
     (form.formState.errors as Record<string, { message?: string } | undefined>)[name]?.message;
 

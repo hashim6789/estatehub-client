@@ -11,8 +11,8 @@ import { propertyDefaultValues } from "@/src/constants";
 
 export function useProperties(mode: "list" | "create" | "edit") {
   const router = useRouter();
-  const params = useParams<{ id?: string }>();
-  const id = (params?.id as string) || "";
+  const params = useParams();
+  const id = typeof params?.id === "string" ? params.id : "";
   const { user, isLoading } = useAuth();
 
   const [items, setItems] = useState<Property[]>([]);
