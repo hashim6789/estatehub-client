@@ -2,12 +2,19 @@
 
 import Link from "next/link";
 import { useProperties } from "@/src/hooks/property/useProperties";
+import { ErrorState, Loader } from "@/src/components/ui";
 import { PROPERTY_UI, ROUTES, SHARED_UI, propertyEditRoute } from "@/src/constants";
 
 export default function DashboardPropertiesPage() {
   const { user, isLoading, items, loading, error, onDelete } = useProperties("list");
 
-  if (isLoading || !user) return <main className="mx-auto max-w-7xl px-6 py-16 text-gray-600">{SHARED_UI.LOADING}</main>;
+  if (isLoading || !user) {
+    return (
+      <main className="mx-auto max-w-7xl px-6 py-16">
+        <Loader text={SHARED_UI.LOADING} />
+      </main>
+    );
+  }
 
   return (
     <main className="mx-auto max-w-7xl px-6 py-10">
@@ -21,10 +28,10 @@ export default function DashboardPropertiesPage() {
         </Link>
       </div>
 
-      {error && <p className="mb-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">{error}</p>}
+      {error && <ErrorState message={error} className="mb-4" />}
 
       {loading ? (
-        <p className="text-gray-600">{PROPERTY_UI.LOADING_PROPERTIES}</p>
+        <Loader text={PROPERTY_UI.LOADING_PROPERTIES} />
       ) : items.length === 0 ? (
         <div className="rounded-xl bg-white p-10 text-center shadow-sm">
           <p className="text-gray-600">{PROPERTY_UI.NO_PROPERTIES}</p>

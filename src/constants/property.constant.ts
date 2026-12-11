@@ -30,6 +30,7 @@ export const propertyFormFields: FieldDef<PropertyFormData>[] = [
   { name: "area", label: "Area (sqft)", type: "number", min: 0 },
   { name: "images", label: "Property Images", type: "file", accept: "image/*", multiple: true },
   { name: "isPublished", label: "Published", type: "checkbox" },
+  { name: "isFeatured", label: "Featured", type: "checkbox" },
 ];
 
 export const propertyDefaultValues: PropertyFormData = {
@@ -45,6 +46,7 @@ export const propertyDefaultValues: PropertyFormData = {
   area: 0,
   images: [],
   isPublished: true,
+  isFeatured: false,
 };
 
 export const PROPERTY_UI = {
@@ -90,6 +92,7 @@ export const PROPERTY_UI = {
   SORT_NEWEST: "Newest first",
   SORT_LOW_HIGH: "Price: Low to High",
   SORT_HIGH_LOW: "Price: High to Low",
+  APPLY_FILTERS: "Apply Filters",
   RESET_FILTERS: "Reset Filters",
   CLEAR_FILTERS: "Clear Filters",
   NO_RESULTS: "No properties found",

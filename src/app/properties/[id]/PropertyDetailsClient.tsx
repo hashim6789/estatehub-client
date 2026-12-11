@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { getProperty } from "@/src/services/property.service";
+import { ErrorState, Loader } from "@/src/components/ui";
 import type { Property } from "@/src/types/property.type";
 import { PROPERTY_UI, PROPERTY_IMAGE_FALLBACK, ROUTES, SHARED_UI, propertyEditRoute } from "@/src/constants";
 import { toast } from "@/src/configs";
@@ -27,13 +28,19 @@ export default function PropertyDetailsClient({ id }: { id: string }) {
     })();
   }, [id]);
 
-  if (loading) return <main className="mx-auto max-w-4xl p-10 text-center text-gray-600">{SHARED_UI.LOADING}</main>;
+  if (loading) {
+    return (
+      <main className="mx-auto max-w-4xl">
+        <Loader text={SHARED_UI.LOADING} />
+      </main>
+    );
+  }
   if (error || !property) {
     return (
-      <main className="mx-auto max-w-4xl p-10 text-center">
-        <h1 className="text-2xl font-bold">{PROPERTY_UI.NOT_FOUND}</h1>
-        <p className="mt-2 text-gray-500">{error}</p>
-        <Link href={ROUTES.PROPERTIES} className="mt-4 inline-block text-blue-600 hover:underline">{PROPERTY_UI.BACK_TO_PROPERTIES}</Link>
+      <main className="mx-auto max-w-4xl p-10">
+        <ErrorState title={PROPERTY_UI.NOT_FOUND} message={error}>
+          <Link href={ROUTES.PROPERTIES} className="text-blue-600 hover:underline">{PROPERTY_UI.BACK_TO_PROPERTIES}</Link>
+        </ErrorState>
       </main>
     );
   }

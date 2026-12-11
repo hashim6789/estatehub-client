@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { FormBuilder } from "@/src/components/form";
+import { Loader } from "@/src/components/ui";
 import { propertySchema, type PropertyFormData } from "@/src/validations/property/property.schema";
 import { propertyFormFields, propertyDefaultValues, PROPERTY_UI, ROUTES, SHARED_UI } from "@/src/constants";
 import { useProperties } from "@/src/hooks/property/useProperties";
@@ -9,7 +10,13 @@ import { useProperties } from "@/src/hooks/property/useProperties";
 export default function NewPropertyPage() {
   const { user, isLoading, serverError, onCreate } = useProperties("create");
 
-  if (isLoading || !user) return <main className="mx-auto max-w-3xl px-6 py-16 text-gray-600">{SHARED_UI.LOADING}</main>;
+  if (isLoading || !user) {
+    return (
+      <main className="mx-auto max-w-3xl px-6 py-16">
+        <Loader text={SHARED_UI.LOADING} />
+      </main>
+    );
+  }
 
   return (
     <main className="min-h-screen bg-gray-50 px-4 py-10">

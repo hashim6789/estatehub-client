@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/src/providers/AuthProvider";
+import { Loader } from "@/src/components/ui";
 import { AUTH_UI, ROUTES, SHARED_UI } from "@/src/constants";
 
 export default function DashboardPage() {
@@ -15,7 +16,11 @@ export default function DashboardPage() {
   }, [isLoading, user, router]);
 
   if (isLoading || !user) {
-    return <main className="mx-auto max-w-7xl px-6 py-16 text-gray-600">{SHARED_UI.LOADING}</main>;
+    return (
+      <main className="mx-auto max-w-7xl px-6 py-16">
+        <Loader text={SHARED_UI.LOADING} />
+      </main>
+    );
   }
 
   return (

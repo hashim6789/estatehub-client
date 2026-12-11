@@ -1,5 +1,6 @@
 ﻿import { Suspense } from "react";
 import PropertyDetailsClient from "./PropertyDetailsClient";
+import { Loader } from "@/src/components/ui";
 import { PROPERTY_UI } from "@/src/constants";
 
 type PageProps = {
@@ -18,10 +19,8 @@ export default function PropertyDetailsPage({ params }: PageProps) {
   return (
     <Suspense
       fallback={
-        <main className="min-h-screen p-10 text-center">
-          <p className="text-gray-600">
-            {PROPERTY_UI.LOADING_DETAILS}
-          </p>
+        <main className="min-h-screen">
+          <Loader text={PROPERTY_UI.LOADING_DETAILS} />
         </main>
       }
     >

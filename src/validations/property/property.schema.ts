@@ -22,6 +22,7 @@ export const propertySchema = z.object({
   area: z.coerce.number().positive(PROPERTY_VALIDATION.AREA_POSITIVE),
   images: fileListSchema,
   isPublished: z.boolean(),
+  isFeatured: z.boolean(),
 });
 
 export type PropertyFormData = z.infer<typeof propertySchema>;

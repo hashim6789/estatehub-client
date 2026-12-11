@@ -61,6 +61,7 @@ export function useProperties(mode: "list" | "create" | "edit") {
             area: Number(p.area ?? 0),
             images: [],
             isPublished: p.isPublished ?? true,
+            isFeatured: p.isFeatured ?? false,
           });
         } catch (err) {
           setServerError(err instanceof ApiError ? err.message : PROPERTY_MESSAGES.LOAD_ONE_FAILED);

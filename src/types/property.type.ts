@@ -1,5 +1,17 @@
 ﻿export type PropertyType = "APARTMENT" | "HOUSE" | "VILLA" | "LAND" | "COMMERCIAL";
 export type ListingType = "SALE" | "RENT";
+export type PropertySort = "newest" | "low-to-high" | "high-to-low";
+
+export type PropertyListParams = {
+  page?: number;
+  limit?: number;
+  location?: string;
+  minPrice?: number;
+  maxPrice?: number;
+  propertyType?: PropertyType;
+  bedrooms?: number;
+  sort?: PropertySort;
+};
 
 export type PropertyImage = { id: string; url: string };
 
@@ -20,7 +32,6 @@ export type Property = {
   images?: PropertyImage[];
   ownerId?: string;
   createdAt?: string;
-  // legacy/display compat
   location?: string;
   type?: string;
   image?: string;

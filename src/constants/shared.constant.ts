@@ -5,6 +5,8 @@
 export const SHARED_UI = {
   LOADING: "Loading...",
   PLEASE_WAIT: "Please wait...",
+  SOMETHING_WENT_WRONG: "Something went wrong",
+  TRY_AGAIN: "Try again",
   SELECT: "Select",
   BACK_TO_HOME: "Back to Home",
   REMOVE: "Remove",
@@ -18,6 +20,10 @@ export const SHARED_UI = {
   EMPTY_VALUE: "-",
   FILE_SIZE_UNIT: "KB",
   CURRENCY: "₹",
+  PREVIOUS: "Previous",
+  NEXT: "Next",
+  PAGE: "Page",
+  OF: "of",
 } as const;
 
 export const APP_META = {

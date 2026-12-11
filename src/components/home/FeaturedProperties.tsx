@@ -1,68 +1,39 @@
+﻿"use client";
 
-import PropertyCard, {
-  Property,
-} from "@/src/components/properties/PropertyCard";
-
-const properties: Property[] = [
-  {
-    id: "1",
-    title: "Modern Luxury Villa",
-    location: "Thrissur, Kerala",
-    price: 8500000,
-    bedrooms: 4,
-    bathrooms: 3,
-    area: 2400,
-    type: "Villa",
-    image:
-      "https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=800",
-  },
-  {
-    id: "2",
-    title: "Premium City Apartment",
-    location: "Kochi, Kerala",
-    price: 5500000,
-    bedrooms: 3,
-    bathrooms: 2,
-    area: 1600,
-    type: "Apartment",
-    image:
-      "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=800",
-  },
-  {
-    id: "3",
-    title: "Beautiful Family House",
-    location: "Calicut, Kerala",
-    price: 6500000,
-    bedrooms: 3,
-    bathrooms: 3,
-    area: 1900,
-    type: "House",
-    image:
-      "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800",
-  },
-];
+import Link from "next/link";
+import PropertyCard from "@/src/components/properties/PropertyCard";
+import { ErrorState, Loader } from "@/src/components/ui";
+import { useFeaturedProperties } from "@/src/hooks/property/useFeaturedProperties";
+import { HOME_UI, PROPERTY_UI, ROUTES } from "@/src/constants";
 
 export default function FeaturedProperties() {
+  const { items, loading, error, reload } = useFeaturedProperties(3);
+
   return (
     <section className="mx-auto max-w-7xl px-6 py-16">
       <div className="mb-8">
-        <h2 className="text-3xl font-bold text-gray-900">
-          Featured Properties
-        </h2>
-
-        <p className="mt-2 text-gray-500">
-          Explore some of our latest property listings.
-        </p>
+        <h2 className="text-3xl font-bold text-gray-900">{HOME_UI.FEATURED_TITLE}</h2>
+        <p className="mt-2 text-gray-500">{HOME_UI.FEATURED_SUBTITLE}</p>
       </div>
 
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {properties.map((property) => (
-          <PropertyCard
-            key={property.id}
-            property={property}
-          />
-        ))}
-      </div>
+      {loading ? (
+        <Loader text={PROPERTY_UI.LOADING_PROPERTIES} />
+      ) : error ? (
+        <ErrorState message={error} onRetry={reload} />
+      ) : items.length === 0 ? (
+        <div className="rounded-xl bg-white p-10 text-center shadow-sm">
+          <p className="text-gray-600">{HOME_UI.FEATURED_EMPTY}</p>
+          <Link href={ROUTES.PROPERTIES} className="mt-4 inline-block text-blue-600 hover:underline">
+            {HOME_UI.FEATURED_BROWSE}
+          </Link>
+        </div>
+      ) : (
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {items.map((property) => (
+            <PropertyCard key={property.id} property={property} />
+          ))}
+        </div>
+      )}
     </section>
   );
 }
