@@ -3,8 +3,9 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { getProperty } from "@/src/services/property.service";
+import { getProperty, getSimilarProperties } from "@/src/services/property.service";
 import PropertyInquiryForm from "@/src/components/properties/PropertyInquiryForm";
+import SimilarProperties from "@/src/components/properties/SimilarProperties";
 import { ErrorState, Loader } from "@/src/components/ui";
 import { useAuth } from "@/src/providers/AuthProvider";
 import type { Property } from "@/src/types/property.type";
@@ -14,17 +15,22 @@ import { ApiError } from "@/src/configs";
 export default function PropertyDetailsClient({ id }: { id: string }) {
   const { user, isLoading } = useAuth();
   const [property, setProperty] = useState<Property | null>(null);
+  const [similarProperties, setSimilarProperties] = useState<Property[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [imageIndex, setImageIndex] = useState(0);
 
   useEffect(() => {
     (async () => {
+      // Similar properties only need the id, so fetch them in parallel with
+      // the detail; a failure there must never break the detail page.
+      const similarPromise = getSimilarProperties(id).catch(() => []);
       try {
         setProperty(await getProperty(id));
       } catch (err: unknown) {
         setError(err instanceof ApiError ? err.message : PROPERTY_UI.NOT_FOUND);
       } finally {
+        setSimilarProperties(await similarPromise);
         setLoading(false);
       }
     })();
@@ -104,6 +110,8 @@ export default function PropertyDetailsClient({ id }: { id: string }) {
             <PropertyInquiryForm propertyId={property.id} />
           </aside>
         </div>
+
+        <SimilarProperties properties={similarProperties} />
       </div>
     </main>
   );

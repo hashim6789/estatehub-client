@@ -4,6 +4,7 @@ export const PROPERTY_ENDPOINTS = {
   BASE: "/properties",
   FEATURED: "/properties/featured",
   BY_ID: (id: string) => `/properties/${id}`,
+  SIMILAR: (id: string) => `/properties/${id}/similar`,
   MINE: "/properties/mine",
 } as const;
 

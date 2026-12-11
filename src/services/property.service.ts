@@ -38,6 +38,14 @@ export async function listMyProperties(): Promise<Property[]> {
   return (data.properties ?? []).map(normalizeProperty);
 }
 
+export async function getSimilarProperties(id: string, limit = 3): Promise<Property[]> {
+  const data = await apiClient<{ properties: unknown[] }>(
+    `${PROPERTY_ENDPOINTS.SIMILAR(id)}${buildQueryString({ limit })}`,
+    "GET"
+  );
+  return (data.properties ?? []).map(normalizeProperty);
+}
+
 export async function getProperty(id: string): Promise<Property> {
   const data = await apiClient<{ property: unknown }>(PROPERTY_ENDPOINTS.BY_ID(id), "GET");
   return normalizeProperty(data.property);

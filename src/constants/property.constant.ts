@@ -122,6 +122,7 @@ export const PROPERTY_UI = {
   NEXT_IMAGE: "Next image",
   BEDS: "Beds",
   BATHS: "Baths",
+  SIMILAR_TITLE: "Similar properties",
 } as const;
 
 export const inquiryFormFields: FieldDef<InquiryFormData>[] = [
