@@ -26,6 +26,15 @@ export const SHARED_UI = {
   OF: "of",
 } as const;
 
+export const ERROR_PAGE_UI = {
+  NOT_FOUND_CODE: "404",
+  NOT_FOUND_TITLE: "Page not found",
+  NOT_FOUND_MESSAGE: "The page you are looking for does not exist or may have been moved.",
+  SERVER_ERROR_CODE: "500",
+  SERVER_ERROR_MESSAGE: "An unexpected error occurred on our side. Please try again later.",
+  BROWSE_PROPERTIES: "Browse properties",
+} as const;
+
 export const APP_META = {
   TITLE: "EstateHub | Find Your Perfect Property",
   DESCRIPTION: "Discover properties and find your dream home.",
