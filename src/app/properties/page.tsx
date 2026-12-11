@@ -1,14 +1,20 @@
 ﻿"use client";
 
-import { useMemo, useState } from "react";
+import { use, useMemo, useState } from "react";
 import Link from "next/link";
 import PropertyCard from "@/src/components/properties/PropertyCard";
 import { ErrorState, Loader, Pagination } from "@/src/components/ui";
 import { usePaginatedList } from "@/src/hooks/usePaginatedList";
+import { useAuth } from "@/src/providers/AuthProvider";
 import type { Property, PropertyListParams, PropertySort, PropertyType } from "@/src/types/property.type";
 import { listProperties } from "@/src/services/property.service";
-import { PROPERTY_UI, PROPERTY_MESSAGES, ROUTES, propertyTypeOptions } from "@/src/constants";
-import { useAuth } from "@/src/providers/AuthProvider";
+import {
+  PROPERTY_QUERY_KEYS,
+  PROPERTY_UI,
+  PROPERTY_MESSAGES,
+  ROUTES,
+  propertyTypeOptions,
+} from "@/src/constants";
 
 const ITEMS_PER_PAGE = 2;
 
@@ -21,6 +27,8 @@ type PropertyFilters = {
   sort: PropertySort;
 };
 
+type PropertySearchParams = Record<string, string | string[] | undefined>;
+
 const emptyFilters: PropertyFilters = {
   location: "",
   minPrice: "",
@@ -30,9 +38,54 @@ const emptyFilters: PropertyFilters = {
   sort: "newest",
 };
 
-export default function PropertiesPage() {
-  const [draft, setDraft] = useState<PropertyFilters>(emptyFilters);
-  const [applied, setApplied] = useState<PropertyFilters>(emptyFilters);
+const firstValue = (value: string | string[] | undefined) =>
+  Array.isArray(value) ? value[0] : value;
+
+const isPropertyType = (value: string | undefined): value is PropertyType =>
+  propertyTypeOptions.some((option) => option.value === value);
+
+const isPropertySort = (value: string | undefined): value is PropertySort =>
+  value === "low-to-high" || value === "high-to-low";
+
+const filtersFromSearchParams = (params: PropertySearchParams): PropertyFilters => {
+  const rawType =
+    firstValue(params[PROPERTY_QUERY_KEYS.PROPERTY_TYPE]) ??
+    firstValue(params[PROPERTY_QUERY_KEYS.TYPE]);
+  const rawSort = firstValue(params[PROPERTY_QUERY_KEYS.SORT]);
+
+  return {
+    location:
+      firstValue(params[PROPERTY_QUERY_KEYS.LOCATION]) ??
+      firstValue(params[PROPERTY_QUERY_KEYS.CITY]) ??
+      "",
+    minPrice: firstValue(params[PROPERTY_QUERY_KEYS.MIN_PRICE]) ?? "",
+    maxPrice: firstValue(params[PROPERTY_QUERY_KEYS.MAX_PRICE]) ?? "",
+    type: isPropertyType(rawType) ? rawType : "",
+    bedrooms: firstValue(params[PROPERTY_QUERY_KEYS.BEDROOMS]) ?? "",
+    sort: isPropertySort(rawSort) ? rawSort : "newest",
+  };
+};
+
+export default function PropertiesPage({
+  searchParams,
+}: {
+  searchParams: Promise<PropertySearchParams>;
+}) {
+  const params = use(searchParams);
+  const initialFilters = filtersFromSearchParams(params);
+
+  return (
+    <PropertiesContent
+      key={JSON.stringify(initialFilters)}
+      initialFilters={initialFilters}
+    />
+  );
+}
+
+function PropertiesContent({ initialFilters }: { initialFilters: PropertyFilters }) {
+  const { user, isLoading } = useAuth();
+  const [draft, setDraft] = useState<PropertyFilters>(initialFilters);
+  const [applied, setApplied] = useState<PropertyFilters>(initialFilters);
 
   const query = useMemo<PropertyListParams>(
     () => ({
@@ -78,7 +131,9 @@ export default function PropertiesPage() {
             <h1 className="text-3xl font-bold text-gray-900">{PROPERTY_UI.LIST_TITLE}</h1>
             <p className="mt-2 text-gray-600">{PROPERTY_UI.LIST_SUBTITLE}</p>
           </div>
-          <Link href={ROUTES.PROPERTIES_NEW} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">{PROPERTY_UI.ADD_PROPERTY}</Link>
+          {!isLoading && user && (
+            <Link href={ROUTES.PROPERTIES_NEW} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">{PROPERTY_UI.ADD_PROPERTY}</Link>
+          )}
         </div>
 
         <section className="mb-8 rounded-xl bg-white p-5 shadow-sm">

@@ -47,7 +47,34 @@ export const ROUTES = {
   PROPERTIES_NEW: "/properties/new",
 } as const;
 
+export const PROPERTY_QUERY_KEYS = {
+  LOCATION: "location",
+  PROPERTY_TYPE: "propertyType",
+  MIN_PRICE: "minPrice",
+  MAX_PRICE: "maxPrice",
+  BEDROOMS: "bedrooms",
+  SORT: "sort",
+  CITY: "city",
+  TYPE: "type",
+} as const;
+
 export const propertyRoute = (id: string) => `${ROUTES.PROPERTIES}/${id}`;
 export const propertyEditRoute = (id: string) => `${ROUTES.PROPERTIES}/${id}/edit`;
+
+export const propertySearchRoute = ({
+  location,
+  propertyType,
+}: {
+  location?: string;
+  propertyType?: string;
+} = {}) => {
+  const query = new URLSearchParams();
+
+  if (location?.trim()) query.set(PROPERTY_QUERY_KEYS.LOCATION, location.trim());
+  if (propertyType) query.set(PROPERTY_QUERY_KEYS.PROPERTY_TYPE, propertyType);
+
+  const search = query.toString();
+  return search ? `${ROUTES.PROPERTIES}?${search}` : ROUTES.PROPERTIES;
+};
 
 

@@ -21,10 +21,10 @@
 } as const;
 
 export const HOME_CATEGORIES = [
-  { name: "Apartments", type: "Apartment" },
-  { name: "Houses", type: "House" },
-  { name: "Villas", type: "Villa" },
-  { name: "Land", type: "Land" },
+  { name: "Apartments", type: "APARTMENT" },
+  { name: "Houses", type: "HOUSE" },
+  { name: "Villas", type: "VILLA" },
+  { name: "Land", type: "LAND" },
 ] as const;
 
 export const HOME_FEATURES = [

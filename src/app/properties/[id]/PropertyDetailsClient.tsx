@@ -5,11 +5,13 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { getProperty } from "@/src/services/property.service";
 import { ErrorState, Loader } from "@/src/components/ui";
+import { useAuth } from "@/src/providers/AuthProvider";
 import type { Property } from "@/src/types/property.type";
 import { PROPERTY_UI, PROPERTY_IMAGE_FALLBACK, ROUTES, SHARED_UI, propertyEditRoute } from "@/src/constants";
-import { toast } from "@/src/configs";
+import { ApiError, toast } from "@/src/configs";
 
 export default function PropertyDetailsClient({ id }: { id: string }) {
+  const { user, isLoading } = useAuth();
   const [property, setProperty] = useState<Property | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -20,8 +22,8 @@ export default function PropertyDetailsClient({ id }: { id: string }) {
     (async () => {
       try {
         setProperty(await getProperty(id));
-      } catch (e: any) {
-        setError(e?.message ?? PROPERTY_UI.NOT_FOUND);
+      } catch (err: unknown) {
+        setError(err instanceof ApiError ? err.message : PROPERTY_UI.NOT_FOUND);
       } finally {
         setLoading(false);
       }
@@ -45,6 +47,7 @@ export default function PropertyDetailsClient({ id }: { id: string }) {
     );
   }
 
+  const canEdit = !isLoading && user?.id === property.ownerId;
   const location = property.location || [property.city, property.address].filter(Boolean).join(", ");
   const images = property.images?.length ? property.images.map((i) => i.url) : [property.image || PROPERTY_IMAGE_FALLBACK];
   const type = property.type || property.propertyType;
@@ -56,7 +59,9 @@ export default function PropertyDetailsClient({ id }: { id: string }) {
       <div className="mx-auto max-w-6xl">
         <div className="mb-6 flex items-center justify-between">
           <Link href={ROUTES.PROPERTIES} className="text-blue-600 hover:underline">{PROPERTY_UI.BACK_TO_PROPERTIES}</Link>
-          <Link href={propertyEditRoute(property.id)} className="rounded-lg border px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">{PROPERTY_UI.EDIT}</Link>
+          {canEdit && (
+            <Link href={propertyEditRoute(property.id)} className="rounded-lg border px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">{PROPERTY_UI.EDIT}</Link>
+          )}
         </div>
 
         <div className="relative">
