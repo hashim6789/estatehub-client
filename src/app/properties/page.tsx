@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { use, useMemo, useState } from "react";
+import { Suspense, use, useMemo, useState } from "react";
 import Link from "next/link";
 import PropertyCard from "@/src/components/properties/PropertyCard";
 import { ErrorState, Loader, Pagination } from "@/src/components/ui";
@@ -66,7 +66,7 @@ const filtersFromSearchParams = (params: PropertySearchParams): PropertyFilters 
   };
 };
 
-export default function PropertiesPage({
+function PropertiesPageContent({
   searchParams,
 }: {
   searchParams: Promise<PropertySearchParams>;
@@ -79,6 +79,24 @@ export default function PropertiesPage({
       key={JSON.stringify(initialFilters)}
       initialFilters={initialFilters}
     />
+  );
+}
+
+export default function PropertiesPage({
+  searchParams,
+}: {
+  searchParams: Promise<PropertySearchParams>;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <main className="min-h-screen">
+          <Loader text={PROPERTY_UI.LOADING_PROPERTIES} />
+        </main>
+      }
+    >
+      <PropertiesPageContent searchParams={searchParams} />
+    </Suspense>
   );
 }
 

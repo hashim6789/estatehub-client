@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import { Suspense } from "react";
 import Link from "next/link";
 import { FormBuilder } from "@/src/components/form";
 import { Loader } from "@/src/components/ui";
@@ -7,7 +8,7 @@ import { propertySchema, type PropertyFormData } from "@/src/validations/propert
 import { propertyFormFields, propertyDefaultValues, PROPERTY_UI, ROUTES, SHARED_UI } from "@/src/constants";
 import { useProperties } from "@/src/hooks/property/useProperties";
 
-export default function EditPropertyPage() {
+function EditPropertyContent() {
   const { user, isLoading, loading, serverError, initial, visibleImages, markImageForRemoval, onUpdate } = useProperties("edit");
 
   if (isLoading || !user || loading) {
@@ -60,5 +61,19 @@ export default function EditPropertyPage() {
         />
       </div>
     </main>
+  );
+}
+
+export default function EditPropertyPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="mx-auto max-w-3xl px-6 py-16">
+          <Loader text={SHARED_UI.LOADING} />
+        </main>
+      }
+    >
+      <EditPropertyContent />
+    </Suspense>
   );
 }

@@ -6,3 +6,8 @@ export const PROPERTY_ENDPOINTS = {
   BY_ID: (id: string) => `/properties/${id}`,
   MINE: "/properties/mine",
 } as const;
+
+export const INQUIRY_ENDPOINTS = {
+  CREATE: "/inquiries",
+  MINE: "/inquiries/mine",
+} as const;

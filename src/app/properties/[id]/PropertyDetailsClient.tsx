@@ -4,18 +4,18 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { getProperty } from "@/src/services/property.service";
+import PropertyInquiryForm from "@/src/components/properties/PropertyInquiryForm";
 import { ErrorState, Loader } from "@/src/components/ui";
 import { useAuth } from "@/src/providers/AuthProvider";
 import type { Property } from "@/src/types/property.type";
 import { PROPERTY_UI, PROPERTY_IMAGE_FALLBACK, ROUTES, SHARED_UI, propertyEditRoute } from "@/src/constants";
-import { ApiError, toast } from "@/src/configs";
+import { ApiError } from "@/src/configs";
 
 export default function PropertyDetailsClient({ id }: { id: string }) {
   const { user, isLoading } = useAuth();
   const [property, setProperty] = useState<Property | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [submitted, setSubmitted] = useState(false);
   const [imageIndex, setImageIndex] = useState(0);
 
   useEffect(() => {
@@ -101,17 +101,7 @@ export default function PropertyDetailsClient({ id }: { id: string }) {
           </section>
 
           <aside className="h-fit rounded-xl bg-white p-6 shadow-sm">
-            <h2 className="mb-4 text-xl font-semibold">{PROPERTY_UI.SEND_INQUIRY}</h2>
-            {submitted ? (
-              <p className="rounded-lg bg-green-50 p-4 text-green-700">{PROPERTY_UI.INQUIRY_SUCCESS}</p>
-            ) : (
-              <form onSubmit={(e) => { e.preventDefault(); setSubmitted(true); toast.success(PROPERTY_UI.INQUIRY_SUCCESS); }} className="space-y-4">
-                <input required name="name" placeholder={PROPERTY_UI.YOUR_NAME} className="w-full rounded-lg border border-gray-300 bg-white p-3 text-gray-900 placeholder:text-gray-400 outline-none" />
-                <input required type="email" name="email" placeholder={PROPERTY_UI.YOUR_EMAIL} className="w-full rounded-lg border border-gray-300 bg-white p-3 text-gray-900 placeholder:text-gray-400 outline-none" />
-                <textarea required name="message" rows={4} placeholder={PROPERTY_UI.INQUIRY_PLACEHOLDER} className="w-full rounded-lg border border-gray-300 bg-white p-3 text-gray-900 placeholder:text-gray-400 outline-none" />
-                <button type="submit" className="w-full rounded-lg bg-blue-600 py-3 font-semibold text-white hover:bg-blue-700">{PROPERTY_UI.SUBMIT_INQUIRY}</button>
-              </form>
-            )}
+            <PropertyInquiryForm propertyId={property.id} />
           </aside>
         </div>
       </div>

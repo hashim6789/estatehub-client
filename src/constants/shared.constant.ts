@@ -43,6 +43,7 @@ export const ROUTES = {
   REGISTER: "/register",
   DASHBOARD: "/dashboard",
   DASHBOARD_PROPERTIES: "/dashboard/properties",
+  DASHBOARD_INQUIRIES: "/dashboard/inquiries",
   PROPERTIES: "/properties",
   PROPERTIES_NEW: "/properties/new",
 } as const;

@@ -1,4 +1,5 @@
 ﻿import type { FieldDef } from "@/src/components/form";
+import type { InquiryFormData } from "@/src/validations/inquiry/inquiry.schema";
 import type { PropertyFormData } from "@/src/validations/property/property.schema";
 
 export const PROPERTY_IMAGE_FALLBACK = "https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=1200";
@@ -114,6 +115,7 @@ export const PROPERTY_UI = {
   INQUIRY_SUCCESS: "Your inquiry has been submitted successfully!",
   YOUR_NAME: "Your name",
   YOUR_EMAIL: "Your email",
+  INQUIRY_MESSAGE: "Message",
   INQUIRY_PLACEHOLDER: "I'm interested in this property...",
   SUBMIT_INQUIRY: "Submit Inquiry",
   PREV_IMAGE: "Previous image",
@@ -121,6 +123,18 @@ export const PROPERTY_UI = {
   BEDS: "Beds",
   BATHS: "Baths",
 } as const;
+
+export const inquiryFormFields: FieldDef<InquiryFormData>[] = [
+  { name: "name", label: PROPERTY_UI.YOUR_NAME, type: "text", placeholder: PROPERTY_UI.YOUR_NAME },
+  { name: "email", label: PROPERTY_UI.YOUR_EMAIL, type: "email", placeholder: PROPERTY_UI.YOUR_EMAIL },
+  { name: "message", label: PROPERTY_UI.INQUIRY_MESSAGE, type: "textarea", placeholder: PROPERTY_UI.INQUIRY_PLACEHOLDER, rows: 4 },
+];
+
+export const inquiryDefaultValues: InquiryFormData = {
+  name: "",
+  email: "",
+  message: "",
+};
 
 export const PROPERTY_MESSAGES = {
   LOAD_FAILED: "Failed to load properties",
@@ -136,6 +150,7 @@ export const PROPERTY_MESSAGES = {
   CANCEL_BUTTON: "Cancel",
   LOAD_ONE_FAILED: "Failed to load property",
   NOT_FOUND: "Property not found",
+  INQUIRY_FAILED: "Failed to submit inquiry",
 } as const;
 export const PROPERTY_VALIDATION = {
   TITLE_MIN: "Title must be at least 3 characters",
@@ -147,4 +162,12 @@ export const PROPERTY_VALIDATION = {
   BATHROOMS_MIN: "Bathrooms cannot be negative",
   AREA_POSITIVE: "Area must be greater than 0",
   INVALID_FILE: "Invalid file",
+} as const;
+
+export const INQUIRY_VALIDATION = {
+  NAME_MIN: "Name must contain at least 2 characters",
+  EMAIL_REQUIRED: "Email is required",
+  EMAIL_INVALID: "Please provide a valid email address",
+  MESSAGE_MIN: "Message must contain at least 10 characters",
+  MESSAGE_MAX: "Message must contain at most 2000 characters",
 } as const;

@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/src/providers/AuthProvider";
 import { Loader } from "@/src/components/ui";
-import { AUTH_UI, ROUTES, SHARED_UI } from "@/src/constants";
+import { AUTH_UI, INQUIRY_UI, ROUTES, SHARED_UI } from "@/src/constants";
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -35,6 +35,10 @@ export default function DashboardPage() {
         <Link href={ROUTES.DASHBOARD_PROPERTIES} className="rounded-xl border bg-white p-6 transition hover:shadow-md">
           <p className="text-sm text-gray-500">{AUTH_UI.DASHBOARD_PROPERTIES}</p>
           <p className="font-medium text-blue-600">{AUTH_UI.DASHBOARD_MANAGE_LISTINGS}</p>
+        </Link>
+        <Link href={ROUTES.DASHBOARD_INQUIRIES} className="rounded-xl border bg-white p-6 transition hover:shadow-md">
+          <p className="text-sm text-gray-500">{INQUIRY_UI.DASHBOARD_TITLE}</p>
+          <p className="font-medium text-blue-600">{INQUIRY_UI.DASHBOARD_SUBTITLE}</p>
         </Link>
       </div>
     </main>
