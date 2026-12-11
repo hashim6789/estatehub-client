@@ -25,10 +25,12 @@ const AUTH_SKIP_REFRESH = [
 ] as const;
 
 export async function apiClient<T>(path: string, method: string, payload?: unknown, retry = true): Promise<T> {
+  const isForm = typeof FormData !== "undefined" && payload instanceof FormData;
   const config: AxiosRequestConfig = {
     url: path,
     method,
     data: payload,
+    headers: isForm ? { "Content-Type": undefined } : undefined,
   };
 
   try {

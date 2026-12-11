@@ -1,23 +1,22 @@
-﻿import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
+﻿"use client";
+
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/src/providers/AuthProvider";
 import { AUTH_MESSAGES } from "@/src/constants";
-import { loginSchema, type LoginFormData } from "@/src/validations/auth/login.schema";
 import { ApiError } from "@/src/configs";
+import type { LoginFormData } from "@/src/validations/auth/login.schema";
 
 export function useLoginForm() {
   const router = useRouter();
-  const { login } = useAuth();
+  const { user, isLoading, login } = useAuth();
   const [serverError, setServerError] = useState<string | null>(null);
 
-  const form = useForm<LoginFormData>({
-    resolver: zodResolver(loginSchema),
-    defaultValues: { email: "", password: "" },
-  });
+  useEffect(() => {
+    if (!isLoading && user) router.replace("/dashboard");
+  }, [isLoading, user, router]);
 
-  const onSubmit = form.handleSubmit(async (data) => {
+  const onSubmit = async (data: LoginFormData) => {
     setServerError(null);
     try {
       await login(data);
@@ -26,7 +25,7 @@ export function useLoginForm() {
     } catch (err) {
       setServerError(err instanceof ApiError ? err.message : AUTH_MESSAGES.LOGIN_FAILED);
     }
-  });
+  };
 
-  return { ...form, onSubmit, serverError };
+  return { serverError, onSubmit };
 }
