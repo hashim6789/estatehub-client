@@ -5,10 +5,13 @@ export const registerSchema = z
   .object({
     name: z
       .string()
+      .trim()
       .min(2, AUTH_VALIDATION.NAME_MIN),
 
     email: z
       .string()
+      .trim()
+      .toLowerCase()
       .email(AUTH_VALIDATION.EMAIL_INVALID),
 
     password: z

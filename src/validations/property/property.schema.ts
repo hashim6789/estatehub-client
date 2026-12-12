@@ -33,17 +33,22 @@ const imageFilesSchema = (required: boolean) =>
       }
     });
 
+// Cleared number inputs arrive as NaN (valueAsNumber); map them to -1 so
+// the configured positive/min messages below are shown instead of zod's raw NaN error.
+const invalidWhenEmpty = (value: unknown) =>
+  value === "" || value === null || value === undefined || (typeof value === "number" && Number.isNaN(value)) ? -1 : value;
+
 export const propertySchema = z.object({
-  title: z.string().trim().min(3, PROPERTY_VALIDATION.TITLE_MIN),
-  description: z.string().trim().min(10, PROPERTY_VALIDATION.DESCRIPTION_MIN),
-  price: z.coerce.number().positive(PROPERTY_VALIDATION.PRICE_POSITIVE),
-  city: z.string().trim().min(2, PROPERTY_VALIDATION.CITY_REQUIRED),
-  address: z.string().trim().min(5, PROPERTY_VALIDATION.ADDRESS_REQUIRED),
+  title: z.string().trim().min(3, PROPERTY_VALIDATION.TITLE_MIN).max(100, PROPERTY_VALIDATION.TITLE_MAX),
+  description: z.string().trim().min(10, PROPERTY_VALIDATION.DESCRIPTION_MIN).max(5000, PROPERTY_VALIDATION.DESCRIPTION_MAX),
+  price: z.preprocess(invalidWhenEmpty, z.coerce.number().positive(PROPERTY_VALIDATION.PRICE_POSITIVE).max(9999999999.99, PROPERTY_VALIDATION.PRICE_MAX)),
+  city: z.string().trim().min(2, PROPERTY_VALIDATION.CITY_REQUIRED).max(100, PROPERTY_VALIDATION.CITY_MAX),
+  address: z.string().trim().min(5, PROPERTY_VALIDATION.ADDRESS_REQUIRED).max(500, PROPERTY_VALIDATION.ADDRESS_MAX),
   propertyType: z.enum(["APARTMENT", "HOUSE", "VILLA", "LAND", "COMMERCIAL"]),
   listingType: z.enum(["SALE", "RENT"]),
-  bedrooms: z.coerce.number().int().min(0, PROPERTY_VALIDATION.BEDROOMS_MIN),
-  bathrooms: z.coerce.number().int().min(0, PROPERTY_VALIDATION.BATHROOMS_MIN),
-  area: z.coerce.number().positive(PROPERTY_VALIDATION.AREA_POSITIVE),
+  bedrooms: z.preprocess(invalidWhenEmpty, z.coerce.number().int().min(0, PROPERTY_VALIDATION.BEDROOMS_MIN).max(100, PROPERTY_VALIDATION.BEDROOMS_MAX)),
+  bathrooms: z.preprocess(invalidWhenEmpty, z.coerce.number().int().min(0, PROPERTY_VALIDATION.BATHROOMS_MIN).max(100, PROPERTY_VALIDATION.BATHROOMS_MAX)),
+  area: z.preprocess(invalidWhenEmpty, z.coerce.number().positive(PROPERTY_VALIDATION.AREA_POSITIVE).max(1000000, PROPERTY_VALIDATION.AREA_MAX)),
   images: imageFilesSchema(false),
   isPublished: z.boolean(),
   isFeatured: z.boolean(),

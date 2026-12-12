@@ -41,6 +41,7 @@ export default function Hero() {
           >
             <input
               type="text"
+              aria-label={HOME_UI.HERO_LOCATION_PLACEHOLDER}
               placeholder={HOME_UI.HERO_LOCATION_PLACEHOLDER}
               value={location}
               onChange={(e) => setLocation(e.target.value)}
@@ -48,6 +49,7 @@ export default function Hero() {
             />
 
             <select
+              aria-label={HOME_UI.HERO_ALL_PROPERTIES}
               value={type}
               onChange={(e) => setType(e.target.value)}
               className="rounded-lg border px-4 py-3 text-gray-900"

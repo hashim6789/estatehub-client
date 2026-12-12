@@ -51,6 +51,7 @@ export function useMyInquiries() {
     page,
     loading,
     error,
+    reload,
     goToPage,
     handleStatusChange,
   };

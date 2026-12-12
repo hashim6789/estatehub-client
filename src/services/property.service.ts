@@ -33,9 +33,23 @@ export async function listFeaturedProperties(limit = 3): Promise<Property[]> {
   return (data.properties ?? []).map(normalizeProperty);
 }
 
-export async function listMyProperties(): Promise<Property[]> {
-  const data = await apiClient<{ properties: unknown[] }>(PROPERTY_ENDPOINTS.MINE, "GET");
-  return (data.properties ?? []).map(normalizeProperty);
+export async function listMyProperties(
+  params: { page: number; limit: number } = { page: 1, limit: 6 }
+): Promise<PaginatedResponse<Property>> {
+  const data = await apiClient<{ properties: unknown[]; pagination?: PaginationMeta }>(
+    `${PROPERTY_ENDPOINTS.MINE}${buildQueryString(params)}`,
+    "GET"
+  );
+  return {
+    items: (data.properties ?? []).map(normalizeProperty),
+    pagination:
+      data.pagination ?? {
+        page: params.page,
+        limit: params.limit,
+        total: data.properties?.length ?? 0,
+        totalPages: 1,
+      },
+  };
 }
 
 export async function getSimilarProperties(id: string, limit = 3): Promise<Property[]> {

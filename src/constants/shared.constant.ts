@@ -60,6 +60,7 @@ export const ROUTES = {
 export const PROPERTY_QUERY_KEYS = {
   LOCATION: "location",
   PROPERTY_TYPE: "propertyType",
+  LISTING_TYPE: "listingType",
   MIN_PRICE: "minPrice",
   MAX_PRICE: "maxPrice",
   BEDROOMS: "bedrooms",
@@ -68,20 +69,35 @@ export const PROPERTY_QUERY_KEYS = {
   TYPE: "type",
 } as const;
 
-export const propertyRoute = (id: string) => `${ROUTES.PROPERTIES}/${id}`;
-export const propertyEditRoute = (id: string) => `${ROUTES.PROPERTIES}/${id}/edit`;
+export const propertyRoute = (id: string) => `${ROUTES.PROPERTIES}/${encodeURIComponent(id)}`;
+export const propertyEditRoute = (id: string) => `${ROUTES.PROPERTIES}/${encodeURIComponent(id)}/edit`;
 
 export const propertySearchRoute = ({
   location,
   propertyType,
+  listingType,
+  minPrice,
+  maxPrice,
+  bedrooms,
+  sort,
 }: {
   location?: string;
   propertyType?: string;
+  listingType?: string;
+  minPrice?: string;
+  maxPrice?: string;
+  bedrooms?: string;
+  sort?: string;
 } = {}) => {
   const query = new URLSearchParams();
 
   if (location?.trim()) query.set(PROPERTY_QUERY_KEYS.LOCATION, location.trim());
   if (propertyType) query.set(PROPERTY_QUERY_KEYS.PROPERTY_TYPE, propertyType);
+  if (listingType) query.set(PROPERTY_QUERY_KEYS.LISTING_TYPE, listingType);
+  if (minPrice) query.set(PROPERTY_QUERY_KEYS.MIN_PRICE, minPrice);
+  if (maxPrice) query.set(PROPERTY_QUERY_KEYS.MAX_PRICE, maxPrice);
+  if (bedrooms) query.set(PROPERTY_QUERY_KEYS.BEDROOMS, bedrooms);
+  if (sort && sort !== "newest") query.set(PROPERTY_QUERY_KEYS.SORT, sort);
 
   const search = query.toString();
   return search ? `${ROUTES.PROPERTIES}?${search}` : ROUTES.PROPERTIES;

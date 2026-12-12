@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useState, useCallback } from "react";
 import { getMe, loginUser, logoutUser, registerUser } from "@/src/services/auth.service";
+import { ApiError, AUTH_EXPIRED_EVENT } from "@/src/configs";
 import type { AuthUser, LoginRequest, RegisterRequest } from "@/src/types/auth.type";
 
 type AuthContextValue = {
@@ -19,15 +20,29 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
+  const handleSessionError = useCallback((err: unknown) => {
+    // Only a real 401 means "logged out"; transient network/5xx blips keep the user.
+    if (err instanceof ApiError && err.status === 401) {
+      setUser(null);
+    }
+  }, []);
+
   const refreshSession = useCallback(async () => {
     try {
       const me = await getMe();
       setUser(me);
-    } catch {
-      setUser(null);
+    } catch (err) {
+      handleSessionError(err);
     } finally {
       setIsLoading(false);
     }
+  }, [handleSessionError]);
+
+  // apiClient dispatches this when a refresh attempt fails: session is really gone.
+  useEffect(() => {
+    const onExpired = () => setUser(null);
+    window.addEventListener(AUTH_EXPIRED_EVENT, onExpired);
+    return () => window.removeEventListener(AUTH_EXPIRED_EVENT, onExpired);
   }, []);
 
   useEffect(() => {
@@ -36,8 +51,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       .then((me) => {
         if (active) setUser(me);
       })
-      .catch(() => {
-        if (active) setUser(null);
+      .catch((err) => {
+        if (active) handleSessionError(err);
       })
       .finally(() => {
         if (active) setIsLoading(false);
@@ -45,7 +60,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [handleSessionError]);
 
   const login = async (payload: LoginRequest) => {
     const u = await loginUser(payload);

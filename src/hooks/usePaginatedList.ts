@@ -57,6 +57,16 @@ export function usePaginatedList<T, Q extends object>({
         if (!active) return;
         setItems(result.items);
         setPagination(result.pagination);
+        // The result set shrank under us (e.g. last item on the page was
+        // closed/deleted): clamp back to the last valid page instead of
+        // stranding the user on an empty phantom page.
+        if (
+          result.items.length === 0 &&
+          result.pagination.total > 0 &&
+          request.page > result.pagination.totalPages
+        ) {
+          setRequest((prev) => ({ ...prev, page: result.pagination.totalPages }));
+        }
       } catch (err) {
         if (!active) return;
         setError(err instanceof ApiError ? err.message : errorMessage);

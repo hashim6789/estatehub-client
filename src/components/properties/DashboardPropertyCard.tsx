@@ -1,3 +1,4 @@
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Bath, BedDouble, MapPin, Maximize } from "lucide-react";
@@ -6,10 +7,20 @@ import type { Property } from "@/src/types/property.type";
 
 type DashboardPropertyCardProps = {
   property: Property;
-  onDelete: (id: string) => void;
+  onDelete: (id: string) => Promise<void>;
 };
 
 export default function DashboardPropertyCard({ property, onDelete }: DashboardPropertyCardProps) {
+  const [deleting, setDeleting] = useState(false);
+
+  const handleDelete = async () => {
+    setDeleting(true);
+    try {
+      await onDelete(property.id);
+    } finally {
+      setDeleting(false);
+    }
+  };
   const location = property.location || [property.city, property.address].filter(Boolean).join(", ");
   const type = property.type || property.propertyType;
   const image = property.image || property.images?.[0]?.url || PROPERTY_CARD_IMAGE_FALLBACK;
@@ -62,7 +73,12 @@ export default function DashboardPropertyCard({ property, onDelete }: DashboardP
           <Link href={propertyEditRoute(property.id)} className="text-sm font-medium text-blue-600 hover:underline">
             {PROPERTY_UI.EDIT}
           </Link>
-          <button type="button" onClick={() => onDelete(property.id)} className="text-sm font-medium text-red-600 hover:underline">
+          <button
+            type="button"
+            disabled={deleting}
+            onClick={() => void handleDelete()}
+            className="text-sm font-medium text-red-600 hover:underline disabled:cursor-wait disabled:opacity-50"
+          >
             {PROPERTY_UI.DELETE}
           </button>
         </div>

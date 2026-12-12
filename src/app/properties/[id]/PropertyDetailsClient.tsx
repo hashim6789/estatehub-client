@@ -8,13 +8,21 @@ import SimilarProperties from "@/src/components/properties/SimilarProperties";
 import { ErrorState, Loader } from "@/src/components/ui";
 import { usePropertyDetails } from "@/src/hooks/property/usePropertyDetails";
 import { PROPERTY_UI, ROUTES, SHARED_UI, propertyEditRoute } from "@/src/constants";
+import type { Property } from "@/src/types/property.type";
 
-export default function PropertyDetailsClient({ id }: { id: string }) {
+type PropertyDetailsClientProps = {
+  id: string;
+  initialProperty?: Property | null;
+};
+
+export default function PropertyDetailsClient({ id, initialProperty }: PropertyDetailsClientProps) {
   const {
     property,
     similarProperties,
     loading,
     error,
+    errorStatus,
+    retry,
     canEdit,
     location,
     images,
@@ -22,7 +30,7 @@ export default function PropertyDetailsClient({ id }: { id: string }) {
     type,
     prev,
     next,
-  } = usePropertyDetails(id);
+  } = usePropertyDetails(id, initialProperty);
 
   if (loading) {
     return (
@@ -34,7 +42,11 @@ export default function PropertyDetailsClient({ id }: { id: string }) {
   if (error || !property) {
     return (
       <main className="mx-auto max-w-4xl p-10">
-        <ErrorState title={PROPERTY_UI.NOT_FOUND} message={error}>
+        <ErrorState
+          title={errorStatus === 404 ? PROPERTY_UI.NOT_FOUND : SHARED_UI.SOMETHING_WENT_WRONG}
+          message={error}
+          onRetry={errorStatus === 404 ? undefined : retry}
+        >
           <Link href={ROUTES.PROPERTIES} className="text-blue-600 hover:underline">{PROPERTY_UI.BACK_TO_PROPERTIES}</Link>
         </ErrorState>
       </main>
@@ -90,7 +102,7 @@ export default function PropertyDetailsClient({ id }: { id: string }) {
           </section>
 
           <aside className="h-fit rounded-xl bg-white p-6 shadow-sm">
-            <PropertyInquiryForm propertyId={property.id} />
+            <PropertyInquiryForm key={property.id} propertyId={property.id} />
           </aside>
         </div>
 

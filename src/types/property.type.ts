@@ -9,7 +9,9 @@ export type PropertyListParams = {
   minPrice?: number;
   maxPrice?: number;
   propertyType?: PropertyType;
+  listingType?: ListingType;
   bedrooms?: number;
+  bathrooms?: number;
   sort?: PropertySort;
 };
 

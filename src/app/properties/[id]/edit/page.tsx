@@ -4,13 +4,13 @@ import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { FormBuilder } from "@/src/components/form";
-import { Loader } from "@/src/components/ui";
+import { ErrorState, Loader } from "@/src/components/ui";
 import { propertySchema, type PropertyFormData } from "@/src/validations/property/property.schema";
 import { propertyFormFields, propertyDefaultValues, PROPERTY_UI, ROUTES, SHARED_UI } from "@/src/constants";
 import { useProperties } from "@/src/hooks/property/useProperties";
 
 function EditPropertyContent() {
-  const { user, isLoading, loading, serverError, initial, visibleImages, markImageForRemoval, onUpdate } = useProperties("edit");
+  const { user, isLoading, loading, serverError, loadError, retryLoad, initial, visibleImages, markImageForRemoval, onUpdate } = useProperties("edit");
 
   if (isLoading || !user || loading) {
     return (
@@ -19,6 +19,18 @@ function EditPropertyContent() {
       </main>
     );
   }
+
+  if (loadError) {
+    return (
+      <main className="mx-auto max-w-3xl px-6 py-16">
+        <ErrorState message={loadError} onRetry={retryLoad}>
+          <Link href={ROUTES.DASHBOARD_PROPERTIES} className="text-blue-600 hover:underline">{PROPERTY_UI.BACK_TO_LIST}</Link>
+        </ErrorState>
+      </main>
+    );
+  }
+
+  const formFields = user.role === "ADMIN" ? propertyFormFields : propertyFormFields.filter((f) => f.name !== "isFeatured");
 
   return (
     <main className="min-h-screen bg-gray-50 px-4 py-10">
@@ -55,7 +67,7 @@ function EditPropertyContent() {
         <FormBuilder<PropertyFormData>
           schema={propertySchema}
           defaultValues={initial ?? propertyDefaultValues}
-          fields={propertyFormFields}
+          fields={formFields}
           submitLabel={PROPERTY_UI.UPDATE_SUBMIT}
           serverError={serverError}
           onSubmit={onUpdate}

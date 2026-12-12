@@ -1,4 +1,5 @@
-﻿import Hero from "@/src/components/home/Hero";
+﻿import Link from "next/link";
+import Hero from "@/src/components/home/Hero";
 import Categories from "@/src/components/home/Categories";
 import FeaturedProperties from "@/src/components/home/FeaturedProperties";
 import WhyChooseUs from "@/src/components/home/WhyChooseUs";
@@ -22,12 +23,12 @@ export default function HomePage() {
             {HOME_UI.CTA_SUBTITLE}
           </p>
 
-          <a
+          <Link
             href={ROUTES.PROPERTIES}
             className="mt-7 inline-block rounded-lg bg-white px-7 py-3 font-semibold text-blue-700 hover:bg-gray-100"
           >
             {HOME_UI.CTA_BUTTON}
-          </a>
+          </Link>
         </div>
       </section>
     </>

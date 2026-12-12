@@ -14,8 +14,12 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
 
   const handleLogout = async () => {
-    await logout();
-    toast.success(AUTH_MESSAGES.LOGOUT_SUCCESS);
+    try {
+      await logout();
+      toast.success(AUTH_MESSAGES.LOGOUT_SUCCESS);
+    } catch {
+      toast.error(AUTH_MESSAGES.LOGOUT_FAILED);
+    }
     setOpen(false);
     router.push(ROUTES.HOME);
     router.refresh();
@@ -50,13 +54,13 @@ export default function Navbar() {
           )}
         </div>
 
-        <button className="md:hidden" aria-label={SHARED_UI.OPEN_MENU} onClick={() => setOpen((v) => !v)}>
+        <button className="md:hidden" aria-label={SHARED_UI.OPEN_MENU} aria-expanded={open} aria-controls="mobile-menu" onClick={() => setOpen((v) => !v)}>
           <Menu />
         </button>
       </nav>
 
       {open && (
-        <div className="border-t px-6 py-4 md:hidden">
+        <div id="mobile-menu" className="border-t px-6 py-4 md:hidden">
           <div className="flex flex-col gap-4">
             <Link href={ROUTES.HOME} onClick={() => setOpen(false)}>{SHARED_UI.HOME}</Link>
             <Link href={ROUTES.PROPERTIES} onClick={() => setOpen(false)}>{SHARED_UI.PROPERTIES}</Link>

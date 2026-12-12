@@ -1,7 +1,7 @@
 ﻿"use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useForm, useWatch, type Control, type DefaultValues, type FieldValues, type Path, type Resolver } from "react-hook-form";
 import { FileImage, X } from "lucide-react";
 import type { ZodType } from "zod";
@@ -36,6 +36,9 @@ export function FormBuilder<T extends FieldValues>({
     defaultValues,
   });
   const [fileResetToken, setFileResetToken] = useState(0);
+  const uid = useId().replace(/:/g, "");
+  const fieldId = (name: string) => `${uid}-${name}`;
+  const errorId = (name: string) => `${uid}-${name}-error`;
   const lastDefaultsKeyRef = useRef(JSON.stringify(defaultValues));
 
   // Reset only when default values actually change (e.g. edit page finished
@@ -68,24 +71,34 @@ export function FormBuilder<T extends FieldValues>({
 
   return (
     <form onSubmit={submit} className="space-y-5">
-      {serverError && <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">{serverError}</p>}
+      {serverError && <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">{serverError}</p>}
 
       {fields.map((f) => (
         <div key={f.name}>
           {f.type !== "checkbox" && (
-            <label className="mb-2 block text-sm font-medium text-gray-700">{f.label}</label>
+            <label htmlFor={fieldId(f.name)} className="mb-2 block text-sm font-medium text-gray-700">{f.label}</label>
           )}
 
           {f.type === "textarea" ? (
             <textarea
               {...form.register(f.name as Path<T>)}
+              id={fieldId(f.name)}
+              aria-invalid={err(f.name) ? true : undefined}
+              aria-describedby={err(f.name) ? errorId(f.name) : undefined}
               placeholder={f.placeholder}
               rows={f.rows ?? 4}
               disabled={f.disabled || loading}
               className={inputCls}
             />
           ) : f.type === "select" ? (
-            <select {...form.register(f.name as Path<T>)} disabled={f.disabled || loading} className={inputCls}>
+            <select
+              {...form.register(f.name as Path<T>)}
+              id={fieldId(f.name)}
+              aria-invalid={err(f.name) ? true : undefined}
+              aria-describedby={err(f.name) ? errorId(f.name) : undefined}
+              disabled={f.disabled || loading}
+              className={inputCls}
+            >
               <option value="">{f.placeholder ?? SHARED_UI.SELECT}</option>
               {(f.options ?? []).map((o) => (
                 <option key={String(o.value)} value={String(o.value)}>
@@ -109,6 +122,8 @@ export function FormBuilder<T extends FieldValues>({
               control={form.control}
               name={f.name}
               field={f}
+              id={fieldId(f.name)}
+              describedBy={err(f.name) ? errorId(f.name) : undefined}
               inputCls={inputCls}
               disabled={f.disabled || loading}
               onFilesChange={setFiles}
@@ -116,6 +131,9 @@ export function FormBuilder<T extends FieldValues>({
           ) : (
             <input
               {...form.register(f.name as Path<T>, f.type === "number" ? { valueAsNumber: true } : undefined)}
+              id={fieldId(f.name)}
+              aria-invalid={err(f.name) ? true : undefined}
+              aria-describedby={err(f.name) ? errorId(f.name) : undefined}
               type={f.type}
               placeholder={f.placeholder}
               min={f.min}
@@ -126,7 +144,7 @@ export function FormBuilder<T extends FieldValues>({
             />
           )}
 
-          {err(f.name) && <p className="mt-1 text-sm text-red-500">{err(f.name)}</p>}
+          {err(f.name) && <p id={errorId(f.name)} className="mt-1 text-sm text-red-500">{err(f.name)}</p>}
         </div>
       ))}
 
@@ -149,6 +167,8 @@ function FormFileField<T extends FieldValues>({
   control,
   name,
   field,
+  id,
+  describedBy,
   inputCls,
   disabled,
   onFilesChange,
@@ -156,6 +176,8 @@ function FormFileField<T extends FieldValues>({
   control: Control<T>;
   name: FieldDef<T>["name"];
   field: FieldDef<T>;
+  id?: string;
+  describedBy?: string;
   inputCls: string;
   disabled?: boolean;
   onFilesChange: (name: FieldDef<T>["name"], files: File[], multiple?: boolean) => void;
@@ -170,6 +192,8 @@ function FormFileField<T extends FieldValues>({
   return (
     <div>
       <input
+        id={id}
+        aria-describedby={describedBy}
         type="file"
         accept={field.accept}
         multiple={field.multiple}

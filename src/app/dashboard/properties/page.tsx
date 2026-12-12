@@ -1,13 +1,21 @@
 ﻿"use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
-import { useProperties } from "@/src/hooks/property/useProperties";
-import { ErrorState, Loader } from "@/src/components/ui";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/src/providers/AuthProvider";
+import { useMyProperties } from "@/src/hooks/property/useMyProperties";
+import { ErrorState, Loader, Pagination } from "@/src/components/ui";
 import DashboardPropertyCard from "@/src/components/properties/DashboardPropertyCard";
 import { PROPERTY_UI, ROUTES, SHARED_UI } from "@/src/constants";
 
 export default function DashboardPropertiesPage() {
-  const { user, isLoading, items, loading, error, onDelete } = useProperties("list");
+  const router = useRouter();
+  const { user, isLoading } = useAuth();
+
+  useEffect(() => {
+    if (!isLoading && !user) router.replace(ROUTES.LOGIN);
+  }, [isLoading, user, router]);
 
   if (isLoading || !user) {
     return (
@@ -16,6 +24,12 @@ export default function DashboardPropertiesPage() {
       </main>
     );
   }
+
+  return <MyPropertiesContent />;
+}
+
+function MyPropertiesContent() {
+  const { items, pagination, page, loading, error, reload, goToPage, onDelete } = useMyProperties();
 
   return (
     <main className="mx-auto max-w-7xl px-6 py-10">
@@ -29,9 +43,9 @@ export default function DashboardPropertiesPage() {
         </Link>
       </div>
 
-      {error && <ErrorState message={error} className="mb-4" />}
-
-      {loading ? (
+      {error ? (
+        <ErrorState message={error} onRetry={reload} />
+      ) : loading ? (
         <Loader text={PROPERTY_UI.LOADING_PROPERTIES} />
       ) : items.length === 0 ? (
         <div className="rounded-xl bg-white p-10 text-center shadow-sm">
@@ -39,13 +53,16 @@ export default function DashboardPropertiesPage() {
           <Link href={ROUTES.PROPERTIES_NEW} className="mt-4 inline-block text-blue-600 hover:underline">{PROPERTY_UI.CREATE_FIRST}</Link>
         </div>
       ) : (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {items.map((property) => (
-            <DashboardPropertyCard key={property.id} property={property} onDelete={onDelete} />
-          ))}
-        </div>
+        <>
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {items.map((property) => (
+              <DashboardPropertyCard key={property.id} property={property} onDelete={onDelete} />
+            ))}
+          </div>
+
+          <Pagination page={page} totalPages={pagination.totalPages} onPageChange={goToPage} />
+        </>
       )}
     </main>
   );
 }
-

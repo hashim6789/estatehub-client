@@ -3,13 +3,13 @@
 export const PROPERTY_ENDPOINTS = {
   BASE: "/properties",
   FEATURED: "/properties/featured",
-  BY_ID: (id: string) => `/properties/${id}`,
-  SIMILAR: (id: string) => `/properties/${id}/similar`,
+  BY_ID: (id: string) => `/properties/${encodeURIComponent(id)}`,
+  SIMILAR: (id: string) => `/properties/${encodeURIComponent(id)}/similar`,
   MINE: "/properties/mine",
 } as const;
 
 export const INQUIRY_ENDPOINTS = {
   CREATE: "/inquiries",
   MINE: "/inquiries/mine",
-  STATUS: (id: string) => `/inquiries/${id}/status`,
+  STATUS: (id: string) => `/inquiries/${encodeURIComponent(id)}/status`,
 } as const;

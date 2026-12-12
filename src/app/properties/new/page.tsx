@@ -18,6 +18,8 @@ export default function NewPropertyPage() {
     );
   }
 
+  const formFields = user.role === "ADMIN" ? propertyFormFields : propertyFormFields.filter((f) => f.name !== "isFeatured");
+
   return (
     <main className="min-h-screen bg-gray-50 px-4 py-10">
       <div className="mx-auto max-w-3xl rounded-2xl bg-white p-8 shadow-lg">
@@ -32,7 +34,7 @@ export default function NewPropertyPage() {
         <FormBuilder<PropertyFormData>
           schema={createPropertySchema}
           defaultValues={propertyDefaultValues}
-          fields={propertyFormFields}
+          fields={formFields}
           submitLabel={PROPERTY_UI.CREATE_SUBMIT}
           serverError={serverError}
           onSubmit={onCreate}

@@ -29,7 +29,7 @@ export default function DashboardInquiriesPage() {
 }
 
 function InquiriesContent() {
-  const { status, setStatusFilter, items, pagination, page, loading, error, goToPage, handleStatusChange } =
+  const { status, setStatusFilter, items, pagination, page, loading, error, reload, goToPage, handleStatusChange } =
     useMyInquiries();
 
   return (
@@ -57,9 +57,9 @@ function InquiriesContent() {
         </select>
       </div>
 
-      {error && <ErrorState message={error} className="mb-4" />}
-
-      {loading ? (
+      {error ? (
+        <ErrorState message={error} onRetry={reload} />
+      ) : loading ? (
         <Loader text={INQUIRY_UI.LOADING_INQUIRIES} />
       ) : items.length === 0 ? (
         <div className="rounded-xl bg-white p-10 text-center shadow-sm">
