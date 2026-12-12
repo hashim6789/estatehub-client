@@ -1,28 +1,19 @@
+﻿"use client";
 
-"use client";
-
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { Search } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { HOME_UI, propertySearchRoute, propertyTypeOptions } from "@/src/constants";
 
 export default function Hero() {
   const [location, setLocation] = useState("");
-  const [type, setType] = useState("All");
+  const [type, setType] = useState("");
 
   const router = useRouter();
 
-  function handleSearch() {
-    const params = new URLSearchParams();
-
-    if (location.trim()) {
-      params.set("city", location.trim());
-    }
-
-    if (type !== "All") {
-      params.set("type", type);
-    }
-
-    router.push(`/properties?${params.toString()}`);
+  function handleSearch(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    router.push(propertySearchRoute({ location, propertyType: type || undefined }));
   }
 
   return (
@@ -32,23 +23,25 @@ export default function Hero() {
       <div className="relative mx-auto max-w-7xl">
         <div className="max-w-2xl">
           <p className="mb-4 font-medium text-blue-400">
-            FIND YOUR DREAM PROPERTY
+            {HOME_UI.HERO_KICKER}
           </p>
 
           <h1 className="text-4xl font-bold leading-tight md:text-6xl">
-            Find a place you'll
-            <span className="text-blue-400"> love to call home.</span>
+            {HOME_UI.HERO_TITLE_PREFIX}
+            <span className="text-blue-400">{HOME_UI.HERO_TITLE_HIGHLIGHT}</span>
           </h1>
 
           <p className="mt-6 text-lg text-gray-300">
-            Discover apartments, villas and houses
-            that match your lifestyle and budget.
+            {HOME_UI.HERO_SUBTITLE}
           </p>
 
-          <div className="mt-10 flex flex-col gap-3 rounded-xl bg-white p-3 shadow-xl md:flex-row">
+          <form
+            onSubmit={handleSearch}
+            className="mt-10 flex flex-col gap-3 rounded-xl bg-white p-3 shadow-xl md:flex-row"
+          >
             <input
               type="text"
-              placeholder="Enter city or location"
+              placeholder={HOME_UI.HERO_LOCATION_PLACEHOLDER}
               value={location}
               onChange={(e) => setLocation(e.target.value)}
               className="min-w-0 flex-1 rounded-lg px-4 py-3 text-gray-900 outline-none"
@@ -59,21 +52,20 @@ export default function Hero() {
               onChange={(e) => setType(e.target.value)}
               className="rounded-lg border px-4 py-3 text-gray-900"
             >
-              <option value="All">All Properties</option>
-              <option value="Apartment">Apartment</option>
-              <option value="House">House</option>
-              <option value="Villa">Villa</option>
-              <option value="Land">Land</option>
+              <option value="">{HOME_UI.HERO_ALL_PROPERTIES}</option>
+              {propertyTypeOptions.map((o) => (
+                <option key={o.value} value={o.value}>{o.label}</option>
+              ))}
             </select>
 
             <button
-              onClick={handleSearch}
+              type="submit"
               className="flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white hover:bg-blue-700"
             >
               <Search size={18} />
-              Search
+              {HOME_UI.HERO_SEARCH}
             </button>
-          </div>
+          </form>
         </div>
       </div>
     </section>

@@ -1,321 +1,110 @@
+﻿"use client";
 
-"use client";
+import { Suspense } from "react";
+import Link from "next/link";
+import PropertyCard from "@/src/components/properties/PropertyCard";
+import { ErrorState, Loader, Pagination } from "@/src/components/ui";
+import { usePropertyList, type PropertySearchParams } from "@/src/hooks/property/usePropertyList";
+import { PROPERTY_UI, ROUTES, propertyTypeOptions } from "@/src/constants";
 
-import { useMemo, useState } from "react";
-import PropertyCard, { Property } from "@/src/components/properties/PropertyCard";
-
-const properties: Property[] = [
-  {
-    id: "1",
-    title: "Modern Family Villa",
-    location: "Thrissur, Kerala",
-    price: 8500000,
-    bedrooms: 4,
-    bathrooms: 3,
-    area: 2400,
-    image: "https://images.unsplash.com/photo-1613490493576-7fde63acd811",
-    type: "Villa",
-  },
-  {
-    id: "2",
-    title: "Luxury City Apartment",
-    location: "Kochi, Kerala",
-    price: 6200000,
-    bedrooms: 3,
-    bathrooms: 2,
-    area: 1600,
-    image: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c",
-    type: "Apartment",
-  },
-  {
-    id: "3",
-    title: "Peaceful Independent House",
-    location: "Calicut, Kerala",
-    price: 5500000,
-    bedrooms: 3,
-    bathrooms: 2,
-    area: 1900,
-    image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c",
-    type: "House",
-  },
-  {
-    id: "4",
-    title: "Premium Garden Villa",
-    location: "Thrissur, Kerala",
-    price: 12000000,
-    bedrooms: 5,
-    bathrooms: 4,
-    area: 3200,
-    image: "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d",
-    type: "Villa",
-  },
-  {
-    id: "5",
-    title: "Compact City Apartment",
-    location: "Kochi, Kerala",
-    price: 4200000,
-    bedrooms: 2,
-    bathrooms: 2,
-    area: 1100,
-    image: "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea",
-    type: "Apartment",
-  },
-  {
-    id: "6",
-    title: "Traditional Kerala Home",
-    location: "Palakkad, Kerala",
-    price: 4800000,
-    bedrooms: 3,
-    bathrooms: 2,
-    area: 2100,
-    image: "https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde",
-    type: "House",
-  },
-  {
-    id: "7",
-    title: "Spacious Family Villa",
-    location: "Kottayam, Kerala",
-    price: 9500000,
-    bedrooms: 4,
-    bathrooms: 3,
-    area: 2800,
-    image: "https://images.unsplash.com/photo-1600607687644-c7171b42498f",
-    type: "Villa",
-  },
-  {
-    id: "8",
-    title: "Modern Two Bedroom Flat",
-    location: "Kannur, Kerala",
-    price: 3900000,
-    bedrooms: 2,
-    bathrooms: 2,
-    area: 1050,
-    image: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0",
-    type: "Apartment",
-  },
-];
-
-const ITEMS_PER_PAGE = 6;
-
-export default function PropertiesPage() {
-  const [location, setLocation] = useState("");
-  const [minPrice, setMinPrice] = useState("");
-  const [maxPrice, setMaxPrice] = useState("");
-  const [type, setType] = useState("");
-  const [bedrooms, setBedrooms] = useState("");
-  const [sort, setSort] = useState("newest");
-  const [page, setPage] = useState(1);
-
-  const filteredProperties = useMemo(() => {
-    let result = properties.filter((property) => {
-      const matchesLocation = property.location
-        .toLowerCase()
-        .includes(location.toLowerCase());
-
-      const matchesMin =
-        minPrice === "" || property.price >= Number(minPrice);
-
-      const matchesMax =
-        maxPrice === "" || property.price <= Number(maxPrice);
-
-      const matchesType = type === "" || property.type === type;
-
-      const matchesBedrooms =
-        bedrooms === "" ||
-        property.bedrooms >= Number(bedrooms);
-
-      return (
-        matchesLocation &&
-        matchesMin &&
-        matchesMax &&
-        matchesType &&
-        matchesBedrooms
-      );
-    });
-
-    if (sort === "low-to-high") {
-      result.sort((a, b) => a.price - b.price);
-    } else if (sort === "high-to-low") {
-      result.sort((a, b) => b.price - a.price);
-    }
-
-    return result;
-  }, [location, minPrice, maxPrice, type, bedrooms, sort]);
-
-  const totalPages = Math.ceil(
-    filteredProperties.length / ITEMS_PER_PAGE
+export default function PropertiesPage({
+  searchParams,
+}: {
+  searchParams: Promise<PropertySearchParams>;
+}) {
+  return (
+    <Suspense
+      fallback={
+        <main className="min-h-screen">
+          <Loader text={PROPERTY_UI.LOADING_PROPERTIES} />
+        </main>
+      }
+    >
+      <PropertiesContent searchParams={searchParams} />
+    </Suspense>
   );
+}
 
-  const currentProperties = filteredProperties.slice(
-    (page - 1) * ITEMS_PER_PAGE,
-    page * ITEMS_PER_PAGE
-  );
-
-  function resetFilters() {
-    setLocation("");
-    setMinPrice("");
-    setMaxPrice("");
-    setType("");
-    setBedrooms("");
-    setSort("newest");
-    setPage(1);
-  }
+function PropertiesContent({ searchParams }: { searchParams: Promise<PropertySearchParams> }) {
+  const {
+    user,
+    isLoading,
+    draft,
+    items,
+    pagination,
+    page,
+    loading,
+    error,
+    reload,
+    goToPage,
+    applyFilters,
+    resetFilters,
+    updateDraft,
+  } = usePropertyList(searchParams);
 
   return (
     <main className="min-h-screen bg-gray-50 px-4 py-10">
       <div className="mx-auto max-w-7xl">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">
-            Explore Properties
-          </h1>
-          <p className="mt-2 text-gray-600">
-            Find your perfect property in Kerala.
-          </p>
+        <div className="mb-8 flex items-end justify-between gap-4">
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900">{PROPERTY_UI.LIST_TITLE}</h1>
+            <p className="mt-2 text-gray-600">{PROPERTY_UI.LIST_SUBTITLE}</p>
+          </div>
+          {!isLoading && user && (
+            <Link href={ROUTES.PROPERTIES_NEW} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">{PROPERTY_UI.ADD_PROPERTY}</Link>
+          )}
         </div>
 
-        {/* Filters */}
         <section className="mb-8 rounded-xl bg-white p-5 shadow-sm">
-          <h2 className="mb-4 text-lg font-semibold">
-            Search and Filter
-          </h2>
-
+          <h2 className="mb-4 text-lg font-semibold">{PROPERTY_UI.SEARCH_FILTER}</h2>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            <input
-              value={location}
-              onChange={(e) => {
-                setLocation(e.target.value);
-                setPage(1);
-              }}
-              placeholder="Search city or location"
-              className="rounded-lg border p-3"
-            />
-
-            <input
-              type="number"
-              min="0"
-              value={minPrice}
-              onChange={(e) => {
-                setMinPrice(e.target.value);
-                setPage(1);
-              }}
-              placeholder="Minimum price (₹)"
-              className="rounded-lg border p-3"
-            />
-
-            <input
-              type="number"
-              min="0"
-              value={maxPrice}
-              onChange={(e) => {
-                setMaxPrice(e.target.value);
-                setPage(1);
-              }}
-              placeholder="Maximum price (₹)"
-              className="rounded-lg border p-3"
-            />
-
-            <select
-              value={type}
-              onChange={(e) => {
-                setType(e.target.value);
-                setPage(1);
-              }}
-              className="rounded-lg border p-3"
-            >
-              <option value="">All property types</option>
-              <option value="Villa">Villa</option>
-              <option value="Apartment">Apartment</option>
-              <option value="House">House</option>
+            <input value={draft.location} onChange={(e) => updateDraft("location", e.target.value)} placeholder={PROPERTY_UI.SEARCH_LOCATION} className="rounded-lg border border-gray-300 bg-white p-3 text-gray-900 placeholder:text-gray-400 outline-none focus:border-blue-500" />
+            <input type="number" min="0" value={draft.minPrice} onChange={(e) => updateDraft("minPrice", e.target.value)} placeholder={PROPERTY_UI.MIN_PRICE} className="rounded-lg border border-gray-300 bg-white p-3 text-gray-900 placeholder:text-gray-400 outline-none focus:border-blue-500" />
+            <input type="number" min="0" value={draft.maxPrice} onChange={(e) => updateDraft("maxPrice", e.target.value)} placeholder={PROPERTY_UI.MAX_PRICE} className="rounded-lg border border-gray-300 bg-white p-3 text-gray-900 placeholder:text-gray-400 outline-none focus:border-blue-500" />
+            <select value={draft.type} onChange={(e) => updateDraft("type", e.target.value)} className="rounded-lg border border-gray-300 bg-white p-3 text-gray-900 placeholder:text-gray-400 outline-none focus:border-blue-500">
+              <option value="">{PROPERTY_UI.ALL_TYPES}</option>
+              {propertyTypeOptions.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
             </select>
-
-            <select
-              value={bedrooms}
-              onChange={(e) => {
-                setBedrooms(e.target.value);
-                setPage(1);
-              }}
-              className="rounded-lg border p-3"
-            >
-              <option value="">Any bedrooms</option>
-              <option value="1">1+ bedrooms</option>
-              <option value="2">2+ bedrooms</option>
-              <option value="3">3+ bedrooms</option>
-              <option value="4">4+ bedrooms</option>
+            <select value={draft.bedrooms} onChange={(e) => updateDraft("bedrooms", e.target.value)} className="rounded-lg border border-gray-300 bg-white p-3 text-gray-900 placeholder:text-gray-400 outline-none focus:border-blue-500">
+              <option value="">{PROPERTY_UI.ANY_BEDROOMS}</option>
+              <option value="1">{PROPERTY_UI.BEDROOMS_1}</option>
+              <option value="2">{PROPERTY_UI.BEDROOMS_2}</option>
+              <option value="3">{PROPERTY_UI.BEDROOMS_3}</option>
+              <option value="4">{PROPERTY_UI.BEDROOMS_4}</option>
             </select>
-
-            <select
-              value={sort}
-              onChange={(e) => setSort(e.target.value)}
-              className="rounded-lg border p-3"
-            >
-              <option value="newest">Newest first</option>
-              <option value="low-to-high">Price: Low to High</option>
-              <option value="high-to-low">Price: High to Low</option>
+            <select value={draft.sort} onChange={(e) => updateDraft("sort", e.target.value)} className="rounded-lg border border-gray-300 bg-white p-3 text-gray-900 placeholder:text-gray-400 outline-none focus:border-blue-500">
+              <option value="newest">{PROPERTY_UI.SORT_NEWEST}</option>
+              <option value="low-to-high">{PROPERTY_UI.SORT_LOW_HIGH}</option>
+              <option value="high-to-low">{PROPERTY_UI.SORT_HIGH_LOW}</option>
             </select>
           </div>
-
-          <button
-            onClick={resetFilters}
-            className="mt-4 rounded-lg bg-gray-900 px-5 py-2 text-white hover:bg-gray-700"
-          >
-            Reset Filters
-          </button>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <button onClick={applyFilters} className="rounded-lg bg-blue-600 px-5 py-2 text-white hover:bg-blue-700">{PROPERTY_UI.APPLY_FILTERS}</button>
+            <button onClick={resetFilters} className="rounded-lg bg-gray-900 px-5 py-2 text-white hover:bg-gray-700">{PROPERTY_UI.RESET_FILTERS}</button>
+          </div>
         </section>
 
-        {/* Results */}
         <div className="mb-5 flex items-center justify-between">
-          <p className="text-gray-600">
-            {filteredProperties.length} properties found
-          </p>
+          <p className="text-gray-600">{pagination.total} {PROPERTY_UI.PROPERTIES_FOUND}</p>
         </div>
 
-        {currentProperties.length > 0 ? (
+        {error ? (
+          <ErrorState message={error} onRetry={reload} className="mb-4" />
+        ) : loading ? (
+          <Loader text={PROPERTY_UI.LOADING_PROPERTIES} />
+        ) : items.length > 0 ? (
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {currentProperties.map((property) => (
-              <PropertyCard key={property.id} property={property} />
-            ))}
+            {items.map((property) => <PropertyCard key={property.id} property={property} />)}
           </div>
         ) : (
           <div className="rounded-xl bg-white p-12 text-center shadow-sm">
-            <h2 className="text-xl font-semibold">
-              No properties found
-            </h2>
-            <p className="mt-2 text-gray-500">
-              Try changing your search or filters.
-            </p>
-            <button
-              onClick={resetFilters}
-              className="mt-4 rounded-lg bg-blue-600 px-5 py-2 text-white"
-            >
-              Clear Filters
-            </button>
+            <h2 className="text-xl font-semibold">{PROPERTY_UI.NO_RESULTS}</h2>
+            <p className="mt-2 text-gray-500">{PROPERTY_UI.NO_RESULTS_HINT}</p>
+            <button onClick={resetFilters} className="mt-4 rounded-lg bg-blue-600 px-5 py-2 text-white">{PROPERTY_UI.CLEAR_FILTERS}</button>
           </div>
         )}
 
-        {/* Pagination */}
-        {totalPages > 1 && (
-          <div className="mt-10 flex items-center justify-center gap-4">
-            <button
-              disabled={page === 1}
-              onClick={() => setPage((p) => p - 1)}
-              className="rounded-lg border px-4 py-2 disabled:opacity-40"
-            >
-              Previous
-            </button>
-
-            <span className="text-sm text-gray-700">
-              Page {page} of {totalPages}
-            </span>
-
-            <button
-              disabled={page === totalPages}
-              onClick={() => setPage((p) => p + 1)}
-              className="rounded-lg border px-4 py-2 disabled:opacity-40"
-            >
-              Next
-            </button>
-          </div>
-        )}
+        <Pagination page={page} totalPages={pagination.totalPages} onPageChange={goToPage} />
       </div>
     </main>
   );

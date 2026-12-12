@@ -1,6 +1,7 @@
-
-import { Suspense } from "react";
+﻿import { Suspense } from "react";
 import PropertyDetailsClient from "./PropertyDetailsClient";
+import { Loader } from "@/src/components/ui";
+import { PROPERTY_UI } from "@/src/constants";
 
 type PageProps = {
   params: Promise<{
@@ -8,7 +9,6 @@ type PageProps = {
   }>;
 };
 
-// Reads the property ID from the URL.
 async function PropertyDetails({ params }: PageProps) {
   const { id } = await params;
 
@@ -19,10 +19,8 @@ export default function PropertyDetailsPage({ params }: PageProps) {
   return (
     <Suspense
       fallback={
-        <main className="min-h-screen p-10 text-center">
-          <p className="text-gray-600">
-            Loading property details...
-          </p>
+        <main className="min-h-screen">
+          <Loader text={PROPERTY_UI.LOADING_DETAILS} />
         </main>
       }
     >
