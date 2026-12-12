@@ -30,10 +30,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  // Bootstrap the session once on mount. State is only updated from the
-  // promise callbacks below (never synchronously inside the effect body),
-  // and the `active` flag drops late results after unmount — this keeps
-  // react-hooks/set-state-in-effect and exhaustive-deps satisfied.
   useEffect(() => {
     let active = true;
     getMe()

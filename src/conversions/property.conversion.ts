@@ -11,7 +11,6 @@ const toFinitePrice = (value: unknown): number => {
   return Number(value);
 };
 
-/** Normalize a raw API property into the frontend `Property` shape. */
 export const normalizeProperty = (raw: unknown): Property => {
   const p = (raw ?? {}) as Property;
   const images = Array.isArray(p.images) ? p.images : [];

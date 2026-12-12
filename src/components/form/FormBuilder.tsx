@@ -38,10 +38,8 @@ export function FormBuilder<T extends FieldValues>({
   const [fileResetToken, setFileResetToken] = useState(0);
   const lastDefaultsKeyRef = useRef(JSON.stringify(defaultValues));
 
-  // Reset only when the incoming default values actually change (e.g. the
-  // edit page finishes loading the property). Comparing the serialized key
-  // stored in a ref keeps exhaustive-deps happy without a complex or
-  // missing dependency expression.
+  // Reset only when default values actually change (e.g. edit page finished
+  // loading); the ref-held serialized key avoids a JSON.stringify dep.
   useEffect(() => {
     const key = JSON.stringify(defaultValues);
     if (lastDefaultsKeyRef.current !== key) {
@@ -144,10 +142,8 @@ export function FormBuilder<T extends FieldValues>({
 }
 
 /**
- * File input for `FormBuilder`. It lives in its own component so the field
- * value can be read with `useWatch` — the React-Compiler-safe replacement
- * for calling `form.watch()` during render (react-hooks/incompatible-library).
- * The parent only writes values back via `onFilesChange` (`form.setValue`).
+ * Separate component so the file value is read via `useWatch` instead of
+ * `form.watch()` during render (react-hooks/incompatible-library).
  */
 function FormFileField<T extends FieldValues>({
   control,

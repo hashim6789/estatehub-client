@@ -57,11 +57,6 @@ const filtersFromSearchParams = (params: PropertySearchParams): PropertyFilters 
   };
 };
 
-/**
- * All state/logic for the public property listing page: URL search-param
- * filters (draft vs applied), the paginated query, and auth state for the
- * "Add Property" action. The page component only renders JSX from this.
- */
 export function usePropertyList(searchParams: Promise<PropertySearchParams>) {
   const params = use(searchParams);
   const initialFilters = filtersFromSearchParams(params);
@@ -72,8 +67,7 @@ export function usePropertyList(searchParams: Promise<PropertySearchParams>) {
   const [applied, setApplied] = useState<PropertyFilters>(initialFilters);
   const [prevFiltersKey, setPrevFiltersKey] = useState(filtersKey);
 
-  // URL search params changed (e.g. navigated from the home search):
-  // reset the form to the new initial filters.
+  // URL params changed (e.g. navigated from home search): reset filters.
   if (prevFiltersKey !== filtersKey) {
     setPrevFiltersKey(filtersKey);
     setDraft(initialFilters);

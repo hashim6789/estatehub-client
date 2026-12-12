@@ -9,12 +9,7 @@ import type { InquiryListParams, InquiryStatus, OwnerInquiry } from "@/src/types
 
 const ITEMS_PER_PAGE = 6;
 
-/**
- * All state/logic for the owner's inquiries dashboard: status filter,
- * paginated inquiry list, and status updates (with toasts + reload).
- * Assumes the caller has already ensured the user is authenticated
- * (see the auth guard in `app/dashboard/inquiries/page.tsx`).
- */
+/** Assumes the caller has already ensured the user is authenticated (see the auth guard in `app/dashboard/inquiries/page.tsx`). */
 export function useMyInquiries() {
   const [status, setStatus] = useState<"" | InquiryStatus>("");
 

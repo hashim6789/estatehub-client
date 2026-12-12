@@ -1,6 +1,5 @@
 export type InquiryStatus = "PENDING" | "CONTACTED" | "CLOSED";
 
-/** Inquiry as seen by the owner of the queried property. */
 export type OwnerInquiry = {
   id: string;
   name: string;
