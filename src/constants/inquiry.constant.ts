@@ -1,5 +1,12 @@
 import type { InquiryStatus } from "@/src/types/inquiry.type";
 
+/** Allowed status transitions, in order: PENDING -> CONTACTED | CLOSED, CONTACTED -> CLOSED, CLOSED is terminal. Mirrors the backend rule. */
+export const inquiryStatusTransitions: Record<InquiryStatus, InquiryStatus[]> = {
+  PENDING: ["CONTACTED", "CLOSED"],
+  CONTACTED: ["CLOSED"],
+  CLOSED: [],
+};
+
 export const inquiryStatusOptions: { label: string; value: "" | InquiryStatus }[] = [
   { label: "All statuses", value: "" },
   { label: "Pending", value: "PENDING" },
