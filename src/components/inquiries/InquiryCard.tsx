@@ -1,6 +1,6 @@
 import { useState } from "react";
 import Link from "next/link";
-import { INQUIRY_UI, SHARED_UI, inquiryStatusOptions, propertyRoute } from "@/src/constants";
+import { INQUIRY_UI, SHARED_UI, inquiryStatusOptions, inquiryStatusTransitions, propertyRoute } from "@/src/constants";
 import type { InquiryStatus, OwnerInquiry } from "@/src/types/inquiry.type";
 
 const statusBadgeClass: Record<InquiryStatus, string> = {
@@ -17,6 +17,10 @@ type InquiryCardProps = {
 export default function InquiryCard({ inquiry, onStatusChange }: InquiryCardProps) {
   const [saving, setSaving] = useState(false);
 
+  const allowedNextStatuses = inquiryStatusTransitions[inquiry.status];
+  const statusLabel = (status: InquiryStatus) =>
+    inquiryStatusOptions.find((option) => option.value === status)?.label ?? status;
+
   const handleStatusChange = async (status: InquiryStatus) => {
     if (status === inquiry.status) return;
     setSaving(true);
@@ -31,21 +35,28 @@ export default function InquiryCard({ inquiry, onStatusChange }: InquiryCardProp
     <article className="flex flex-col rounded-xl border bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
       <div className="flex items-start justify-between gap-3">
         <h3 className="font-semibold text-gray-900">{inquiry.name}</h3>
-        <select
-          aria-label={INQUIRY_UI.UPDATE_STATUS}
-          disabled={saving}
-          value={inquiry.status}
-          onChange={(e) => void handleStatusChange(e.target.value as InquiryStatus)}
-          className={`shrink-0 cursor-pointer rounded-full border-0 px-2 py-1 text-xs font-medium disabled:cursor-wait disabled:opacity-60 ${statusBadgeClass[inquiry.status]}`}
-        >
-          {inquiryStatusOptions
-            .filter((option) => option.value !== "")
-            .map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
+        {allowedNextStatuses.length === 0 ? (
+          <span className={`shrink-0 rounded-full px-2 py-1 text-xs font-medium ${statusBadgeClass[inquiry.status]}`}>
+            {statusLabel(inquiry.status)}
+          </span>
+        ) : (
+          <select
+            aria-label={INQUIRY_UI.UPDATE_STATUS}
+            disabled={saving}
+            value={inquiry.status}
+            onChange={(e) => void handleStatusChange(e.target.value as InquiryStatus)}
+            className={`shrink-0 cursor-pointer rounded-full border-0 px-2 py-1 text-xs font-medium disabled:cursor-wait disabled:opacity-60 ${statusBadgeClass[inquiry.status]}`}
+          >
+            <option value={inquiry.status} disabled>
+              {statusLabel(inquiry.status)}
+            </option>
+            {allowedNextStatuses.map((status) => (
+              <option key={status} value={status}>
+                {statusLabel(status)}
               </option>
             ))}
-        </select>
+          </select>
+        )}
       </div>
 
       <p className="mt-2 text-sm text-gray-600">

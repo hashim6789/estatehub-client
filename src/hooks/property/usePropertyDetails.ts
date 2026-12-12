@@ -7,12 +7,6 @@ import { ApiError } from "@/src/configs";
 import { PROPERTY_UI, PROPERTY_IMAGE_FALLBACK } from "@/src/constants";
 import type { Property } from "@/src/types/property.type";
 
-/**
- * All state/logic for the property detail page: fetches the property and
- * its similar properties (in parallel — similar only needs the id, and its
- * failure must never break the detail page), the image gallery index, and
- * the derived display values. The page component only renders JSX.
- */
 export function usePropertyDetails(id: string) {
   const { user, isLoading } = useAuth();
   const [property, setProperty] = useState<Property | null>(null);

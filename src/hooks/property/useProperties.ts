@@ -114,7 +114,6 @@ export function useProperties(mode: "list" | "create" | "edit") {
 
   const onUpdate = async (data: PropertyFormData) => {
     setServerError(null);
-    // Existing images kept after removals + newly picked files must leave >= 1 image.
     if (visibleImages.length + fileCount(data.images) < 1) {
       setServerError(PROPERTY_VALIDATION.IMAGE_REQUIRED);
       return;

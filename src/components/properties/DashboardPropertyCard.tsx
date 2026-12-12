@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Bath, BedDouble, MapPin, Maximize } from "lucide-react";
 import { PROPERTY_CARD_IMAGE_FALLBACK, PROPERTY_UI, SHARED_UI, propertyEditRoute, propertyRoute } from "@/src/constants";
@@ -16,8 +17,8 @@ export default function DashboardPropertyCard({ property, onDelete }: DashboardP
   return (
     <article className="overflow-hidden rounded-xl border bg-white transition hover:-translate-y-1 hover:shadow-xl">
       <div className="relative h-48 overflow-hidden bg-gray-100">
-        <Link href={propertyRoute(property.id)}>
-          <img src={image} alt={property.title} className="h-full w-full object-cover transition duration-300 hover:scale-105" />
+        <Link href={propertyRoute(property.id)} className="absolute inset-0">
+          <Image src={image} alt={property.title} fill className="object-cover transition duration-300 hover:scale-105" sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" />
         </Link>
         <span
           className={`absolute right-3 top-3 rounded-full px-2 py-1 text-xs font-medium ${
