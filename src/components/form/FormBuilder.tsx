@@ -1,8 +1,8 @@
 ﻿"use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useRef } from "react";
-import { useForm, type DefaultValues, type FieldValues, type Path, type Resolver } from "react-hook-form";
+import { useEffect, useRef, useState } from "react";
+import { useForm, useWatch, type Control, type DefaultValues, type FieldValues, type Path, type Resolver } from "react-hook-form";
 import { FileImage, X } from "lucide-react";
 import type { ZodType } from "zod";
 import type { FieldDef } from "./types";
@@ -35,17 +35,27 @@ export function FormBuilder<T extends FieldValues>({
     resolver: zodResolver(schema as unknown as never) as unknown as Resolver<T>,
     defaultValues,
   });
-  const fileInputs = useRef<Record<string, HTMLInputElement | null>>({});
+  const [fileResetToken, setFileResetToken] = useState(0);
+  const lastDefaultsKeyRef = useRef(JSON.stringify(defaultValues));
 
+  // Reset only when the incoming default values actually change (e.g. the
+  // edit page finishes loading the property). Comparing the serialized key
+  // stored in a ref keeps exhaustive-deps happy without a complex or
+  // missing dependency expression.
   useEffect(() => {
-    form.reset(defaultValues);
-  }, [JSON.stringify(defaultValues)]);
+    const key = JSON.stringify(defaultValues);
+    if (lastDefaultsKeyRef.current !== key) {
+      lastDefaultsKeyRef.current = key;
+      form.reset(defaultValues);
+    }
+  });
 
   const submit = form.handleSubmit(async (data) => {
     await onSubmit(data);
     if (resetOnSuccess) {
       form.reset(defaultValues);
-      Object.values(fileInputs.current).forEach((el) => { if (el) el.value = ""; });
+      // Remounting the file fields clears their uncontrolled DOM inputs.
+      setFileResetToken((token) => token + 1);
     }
   });
 
@@ -54,16 +64,8 @@ export function FormBuilder<T extends FieldValues>({
   const err = (name: string) =>
     (form.formState.errors as Record<string, { message?: string } | undefined>)[name]?.message;
 
-  const getFiles = (name: string): File[] => {
-    const v = form.watch(name as Path<T>) as unknown;
-    if (Array.isArray(v)) return v.filter((x): x is File => x instanceof File);
-    if (v instanceof File) return [v];
-    return [];
-  };
-
-  const setFiles = (name: string, files: File[], multiple?: boolean) => {
+  const setFiles = (name: FieldDef<T>["name"], files: File[], multiple?: boolean) => {
     form.setValue(name as Path<T>, (multiple ? files : files[0] ?? undefined) as unknown as T[Path<T>], { shouldValidate: true, shouldDirty: true });
-    if (!files.length && fileInputs.current[name]) fileInputs.current[name]!.value = "";
   };
 
   return (
@@ -104,48 +106,15 @@ export function FormBuilder<T extends FieldValues>({
               {f.label}
             </label>
           ) : f.type === "file" ? (
-            <div>
-              <input
-                ref={(el) => { fileInputs.current[f.name] = el; }}
-                type="file"
-                accept={f.accept}
-                multiple={f.multiple}
-                disabled={f.disabled || loading}
-                className={inputCls}
-                onChange={(e) => {
-                  const picked = e.target.files ? Array.from(e.target.files) : [];
-                  if (!picked.length) return;
-                  const current = f.multiple ? getFiles(f.name) : [];
-                  const merged = [...current];
-                  picked.forEach((file) => {
-                    if (!merged.some((m) => fileKey(m) === fileKey(file))) merged.push(file);
-                  });
-                  setFiles(f.name, f.multiple ? merged : [picked[0]], f.multiple);
-                  e.target.value = "";
-                }}
-              />
-              {getFiles(f.name).length > 0 && (
-                <div className="mt-3 space-y-2">
-                  {getFiles(f.name).map((file) => (
-                    <div key={fileKey(file)} className="flex items-center justify-between rounded-lg border border-gray-200 bg-gray-50 px-3 py-2">
-                      <div className="flex min-w-0 items-center gap-2 text-sm text-gray-700">
-                        <FileImage size={18} className="shrink-0 text-blue-600" />
-                        <span className="truncate">{file.name}</span>
-                        <span className="shrink-0 text-xs text-gray-400">{(file.size / 1024).toFixed(0)} {SHARED_UI.FILE_SIZE_UNIT}</span>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => setFiles(f.name, getFiles(f.name).filter((x) => fileKey(x) !== fileKey(file)), f.multiple)}
-                        className="ml-3 rounded p-1 text-gray-500 hover:bg-gray-200 hover:text-red-600"
-                        aria-label={`${SHARED_UI.REMOVE} ${file.name}`}
-                      >
-                        <X size={16} />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
+            <FormFileField
+              key={`${f.name}-${fileResetToken}`}
+              control={form.control}
+              name={f.name}
+              field={f}
+              inputCls={inputCls}
+              disabled={f.disabled || loading}
+              onFilesChange={setFiles}
+            />
           ) : (
             <input
               {...form.register(f.name as Path<T>, f.type === "number" ? { valueAsNumber: true } : undefined)}
@@ -171,5 +140,78 @@ export function FormBuilder<T extends FieldValues>({
         {form.formState.isSubmitting || loading ? SHARED_UI.PLEASE_WAIT : submitLabel}
       </button>
     </form>
+  );
+}
+
+/**
+ * File input for `FormBuilder`. It lives in its own component so the field
+ * value can be read with `useWatch` — the React-Compiler-safe replacement
+ * for calling `form.watch()` during render (react-hooks/incompatible-library).
+ * The parent only writes values back via `onFilesChange` (`form.setValue`).
+ */
+function FormFileField<T extends FieldValues>({
+  control,
+  name,
+  field,
+  inputCls,
+  disabled,
+  onFilesChange,
+}: {
+  control: Control<T>;
+  name: FieldDef<T>["name"];
+  field: FieldDef<T>;
+  inputCls: string;
+  disabled?: boolean;
+  onFilesChange: (name: FieldDef<T>["name"], files: File[], multiple?: boolean) => void;
+}) {
+  const watchedValue: unknown = useWatch({ control, name: name as Path<T> });
+  const files: File[] = Array.isArray(watchedValue)
+    ? watchedValue.filter((f: unknown): f is File => f instanceof File)
+    : watchedValue instanceof File
+      ? [watchedValue]
+      : [];
+
+  return (
+    <div>
+      <input
+        type="file"
+        accept={field.accept}
+        multiple={field.multiple}
+        disabled={disabled}
+        className={inputCls}
+        onChange={(e) => {
+          const picked = e.target.files ? Array.from(e.target.files) : [];
+          if (!picked.length) return;
+          const current = field.multiple ? files : [];
+          const merged = [...current];
+          picked.forEach((file) => {
+            if (!merged.some((m) => fileKey(m) === fileKey(file))) merged.push(file);
+          });
+          onFilesChange(field.name, field.multiple ? merged : [picked[0]], field.multiple);
+          e.target.value = "";
+        }}
+      />
+      {files.length > 0 && (
+        <div className="mt-3 space-y-2">
+          {files.map((file) => (
+            <div key={fileKey(file)} className="flex items-center justify-between rounded-lg border border-gray-200 bg-gray-50 px-3 py-2">
+              <div className="flex min-w-0 items-center gap-2 text-sm text-gray-700">
+                <FileImage size={18} className="shrink-0 text-blue-600" />
+                <span className="truncate">{file.name}</span>
+                <span className="shrink-0 text-xs text-gray-400">{(file.size / 1024).toFixed(0)} {SHARED_UI.FILE_SIZE_UNIT}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => onFilesChange(field.name, files.filter((x) => fileKey(x) !== fileKey(file)), field.multiple)}
+                className="ml-3 rounded p-1 text-gray-500 hover:bg-gray-200 hover:text-red-600"
+                aria-label={`${SHARED_UI.REMOVE} ${file.name}`}
+              >
+                <X size={16} />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }

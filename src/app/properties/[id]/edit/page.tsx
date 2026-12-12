@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { Suspense } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { FormBuilder } from "@/src/components/form";
 import { Loader } from "@/src/components/ui";
@@ -35,8 +36,8 @@ function EditPropertyContent() {
             <p className="mb-2 text-sm font-medium text-gray-700">{PROPERTY_UI.CURRENT_IMAGES}</p>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               {visibleImages.map((img) => (
-                <div key={img.id} className="relative overflow-hidden rounded-lg border">
-                  <img src={img.url} alt={PROPERTY_UI.CURRENT_IMAGES} className="h-28 w-full object-cover" />
+                <div key={img.id} className="relative h-28 overflow-hidden rounded-lg border">
+                  <Image src={img.url} alt={PROPERTY_UI.CURRENT_IMAGES} fill className="object-cover" sizes="(max-width: 768px) 50vw, 25vw" />
                   <button
                     type="button"
                     onClick={() => markImageForRemoval(img.id)}

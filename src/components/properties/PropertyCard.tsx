@@ -1,4 +1,5 @@
-﻿import Link from "next/link";
+﻿import Image from "next/image";
+import Link from "next/link";
 import { BedDouble, Bath, MapPin, Maximize } from "lucide-react";
 import type { Property } from "@/src/types/property.type";
 import { PROPERTY_UI, PROPERTY_CARD_IMAGE_FALLBACK, SHARED_UI, propertyRoute } from "@/src/constants";
@@ -15,8 +16,8 @@ export default function PropertyCard({ property }: { property: Property }) {
       href={propertyRoute(property.id)}
       className="group overflow-hidden rounded-xl border bg-white transition hover:-translate-y-1 hover:shadow-xl"
     >
-      <div className="h-56 overflow-hidden bg-gray-100">
-        <img src={image} alt={property.title} className="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
+      <div className="relative h-56 overflow-hidden bg-gray-100">
+        <Image src={image} alt={property.title} fill className="object-cover transition duration-300 group-hover:scale-105" sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" />
       </div>
 
       <div className="p-5">

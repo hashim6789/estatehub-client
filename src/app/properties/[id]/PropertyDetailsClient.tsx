@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import PropertyInquiryForm from "@/src/components/properties/PropertyInquiryForm";
@@ -51,7 +52,9 @@ export default function PropertyDetailsClient({ id }: { id: string }) {
         </div>
 
         <div className="relative">
-          <img src={images[imageIndex]} alt={property.title} className="h-72 w-full rounded-xl object-cover sm:h-96" />
+          <div className="relative h-72 w-full overflow-hidden rounded-xl sm:h-96">
+            <Image src={images[imageIndex]} alt={property.title} fill priority={imageIndex === 0} className="object-cover" sizes="(max-width: 1152px) 100vw, 1152px" />
+          </div>
           {images.length > 1 && (
             <>
               <button type="button" onClick={prev} aria-label={PROPERTY_UI.PREV_IMAGE} className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-2 text-gray-800 shadow hover:bg-white">
